@@ -1,0 +1,11 @@
+[Unit]
+Description=Impostor game static server (loopback only, fronted by tailscale serve)
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 -I /media/wd_drive/projects/claude_code_projects/impostor_game/serve_game.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
