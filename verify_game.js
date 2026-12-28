@@ -267,6 +267,22 @@ for (const h of hints) for (const w of wordList) {
 }
 check('no hint contains any bank word as a whole word (phrase level)', leaks.length === 0,
   leaks.length + ' leaks: ' + leaks.slice(0, 8).join(' | '));
+// Hint vagueness guards (mechanical proxies for the house style): hints must
+// stay short fragments, never descriptive sentences, and must not name the
+// category they belong to. Vagueness itself is a writing rule, judged on review.
+const hintLenBad = hints.filter(h => {
+  const n = h.text.trim().split(/\s+/).length;
+  return n < 4 || n > 13;
+});
+check('every hint is 4-13 words (short fragment, never a description)', hintLenBad.length === 0,
+  hintLenBad.length + ' out of range: ' + hintLenBad.slice(0, 5).map(h => h.where + ' (' + h.text.trim().split(/\s+/).length + 'w)').join(' | '));
+const catLeaks = [];
+for (const h of hints) {
+  const cat = h.where.split(' / ')[0];
+  const re = new RegExp('(?:^|[^A-Za-z0-9])' + escRe(cat) + '(?:$|[^A-Za-z0-9])', 'i');
+  if (re.test(h.text)) catLeaks.push(h.where + ' names its category "' + cat + '"');
+}
+check('no hint names its own category', catLeaks.length === 0, catLeaks.slice(0, 5).join(' | '));
 // informational: token-level check (stricter; cross-category false positives possible)
 const STOP = new Set(['on', 'the', 'and', 'of', 'a', 'an', 'in', 'at', 'to', 'for', 'with', 'or']);
 const tokLeaks = [];
