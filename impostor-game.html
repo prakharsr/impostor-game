@@ -54,9 +54,15 @@
 
   .app-head{text-align:center;margin:6px 0 20px;}
   .logo-badge{width:72px;height:72px;margin:0 auto;border-radius:24px;display:grid;place-items:center;
-    font-size:2.3rem;background:linear-gradient(150deg,rgba(242,179,61,.22),rgba(242,179,61,.06));
+    background:linear-gradient(150deg,rgba(242,179,61,.22),rgba(242,179,61,.06));
     border:1px solid rgba(242,179,61,.45);box-shadow:0 10px 26px rgba(242,179,61,.18), inset 0 1px 0 rgba(255,255,255,.15);}
-  .app-head .logo{display:none;}
+  .head-sprite{width:48px;height:48px;margin:0 auto 10px;display:grid;place-items:center;}
+  .sprite-canvas{image-rendering:pixelated;display:block;}
+  button > span[data-sprite]{display:inline-block;vertical-align:-6px;margin-right:8px;}
+  .icon-btn{display:grid;place-items:center;}
+  .lock{display:grid;place-items:center;}
+  .imp-title .sprite-canvas,.hint-label .sprite-canvas{vertical-align:-5px;margin-right:7px;display:inline-block;}
+  .hint-label .sprite-canvas{vertical-align:-3px;}
   h1{font-size:2.5rem;font-weight:900;letter-spacing:.5px;margin-top:14px;text-transform:uppercase;}
   h1 .gold{color:var(--gold);}
   h2{font-size:1.55rem;text-align:center;margin-bottom:6px;font-weight:850;letter-spacing:.2px;}
@@ -111,7 +117,7 @@
 
   .how-strip{display:flex;gap:10px;margin:2px 0 18px;}
   .how-step{flex:1;text-align:center;padding:12px 6px;background:var(--panel);border:1px solid var(--line);border-radius:16px;}
-  .how-step .ic{font-size:1.35rem;}
+  .how-step .ic{display:grid;place-items:center;min-height:32px;}
   .how-step p{font-size:.76rem;color:var(--muted);line-height:1.35;margin-top:5px;}
 
   .cat-picker{display:flex;flex-wrap:wrap;gap:8px;}
@@ -225,22 +231,22 @@
 <body>
 <div id="app">
   <div class="topbar">
-    <span class="mark">🕵️</span>
+    <span class="mark" data-sprite="detective" data-size="24"></span>
     <span class="brand">IMPOSTOR<b>.</b></span>
-    <button class="icon-btn" id="soundToggle" aria-label="Toggle sound" aria-pressed="true">🔊</button>
+    <button class="icon-btn" id="soundToggle" aria-label="Toggle sound" aria-pressed="true"><span id="soundSprite"></span></button>
   </div>
 
   <!-- SETUP -->
   <section class="screen active" id="setup" aria-labelledby="setupTitle">
     <div class="app-head">
-      <div class="logo-badge">🕵️</div>
+      <div class="logo-badge" data-sprite="detective" data-size="48"></div>
       <h1 id="setupTitle" tabindex="-1">Impostor<span class="gold">.</span></h1>
       <p class="sub">Everyone gets a secret word — except the impostor. Pass one phone around the circle.</p>
     </div>
     <div class="how-strip" aria-hidden="true">
-      <div class="how-step"><div class="ic">🔒</div><p>Hold to reveal<br>your word</p></div>
-      <div class="how-step"><div class="ic">🗣️</div><p>Give one clue<br>each, in turn</p></div>
-      <div class="how-step"><div class="ic">🗳️</div><p>Vote out the<br>impostor</p></div>
+      <div class="how-step"><div class="ic" data-sprite="card" data-size="30"></div><p>Hold to reveal<br>your word</p></div>
+      <div class="how-step"><div class="ic" data-sprite="bubble" data-size="30"></div><p>Give one clue<br>each, in turn</p></div>
+      <div class="how-step"><div class="ic" data-sprite="ballot" data-size="30"></div><p>Vote out the<br>impostor</p></div>
     </div>
 
     <div class="card">
@@ -318,24 +324,24 @@
 
   <!-- PICK STARTER -->
   <section class="screen" id="starter" aria-labelledby="starterTitle">
-    <div class="app-head"><div class="logo">🎯</div><h2 id="starterTitle" tabindex="-1">Who starts?</h2>
+    <div class="app-head"><div class="head-sprite" data-sprite="dice" data-size="40"></div><h2 id="starterTitle" tabindex="-1">Who starts?</h2>
       <p class="sub">Pick the first player — the phone passes left from there. The starter <b>rotates</b> every round.</p></div>
     <div class="grid" id="starterGrid"></div>
-    <button class="ghost full" id="randomStarter">🎲 Random</button>
+    <button class="ghost full" id="randomStarter"><span data-sprite="dice" data-size="22"></span> Random</button>
     <button class="full sticky-action" id="startRound" disabled>Start the round</button>
     <button class="ghost full" id="starterBack">← Back to setup</button>
   </section>
 
   <!-- PASS DEVICE -->
   <section class="screen" id="pass" aria-labelledby="passTitle">
-    <div class="app-head"><div class="logo">📱</div>
+    <div class="app-head"><div class="head-sprite" data-sprite="phone" data-size="40"></div>
       <p class="player-line" id="passProgress"></p>
       <h2 id="passTitle" tabindex="-1">Pass the phone to</h2></div>
     <div class="dots" id="passDots" aria-hidden="true"></div>
     <div class="avatar pass-avatar" id="passAvatar" style="width:84px;height:84px;font-size:2.1rem">?</div>
     <div class="pass-name" id="passName"></div>
     <p class="warn">Make sure nobody else is looking at the screen!</p>
-    <button class="full sticky-action" id="iHaveIt">I have the phone 👀</button>
+    <button class="full sticky-action" id="iHaveIt"><span data-sprite="phone" data-size="22"></span> I have the phone</button>
   </section>
 
   <!-- REVEAL -->
@@ -357,17 +363,17 @@
         <div class="role-note" id="roleNote" style="display:none"></div>
       </div>
       <div id="cover" role="button" tabindex="0" aria-label="Hold to reveal your word">
-        <div class="ring"><span class="lock">🔒</span></div>
+        <div class="ring"><span class="lock" data-sprite="lock" data-size="40"></span></div>
         <span class="hold-label">Hold to reveal</span>
         <span class="hold-sub" id="coverSub">Press and hold — a tap will never show the word.</span>
       </div>
       <!-- impostor view -->
       <div id="impView" style="display:none">
-        <div class="imp-title">🕵️ You are the IMPOSTOR</div>
+        <div class="imp-title"><span data-sprite="impostor" data-size="28"></span> You are the IMPOSTOR</div>
         <p class="imp-note" style="margin-top:8px">You don't know the word.<br>Listen to the clues, bluff, and blend in.</p>
         <div id="hintBox" class="hint-box" style="display:none">
           <div style="flex:1">
-            <div class="hint-label">Whisper hint</div>
+            <div class="hint-label"><span data-sprite="eye" data-size="18"></span> Whisper hint</div>
             <div class="hint-text" id="hintText"></div>
           </div>
           <button class="hint-btn" id="hintToggle" aria-label="Show or hide your hint">Show</button>
@@ -379,7 +385,7 @@
 
   <!-- DONE / CLUE PHASE -->
   <section class="screen" id="done" aria-labelledby="doneTitle">
-    <div class="app-head"><div class="logo">🗣️</div><h2 id="doneTitle" tabindex="-1">Clue time!</h2>
+    <div class="app-head"><div class="head-sprite" data-sprite="ballot" data-size="40"></div><h2 id="doneTitle" tabindex="-1">Clue time!</h2>
       <p class="sub">Every player has their role. Now go around the circle.</p></div>
     <div class="card">
       <div class="row"><span class="label">Round <b id="doneRound"></b></span><span class="cat-chip" id="doneCategory"></span></div>
@@ -399,8 +405,8 @@
       <div class="reveal-roles" id="doneRoles"></div>
       <div class="history" id="historyList"></div>
     </div>
-    <button class="full sticky-action" id="voteDone">We voted — reveal 🗳️</button>
-    <button class="full sticky-action" id="newRound" style="display:none">🔄 Next round</button>
+    <button class="full sticky-action" id="voteDone"><span data-sprite="ballot" data-size="22"></span> We voted — reveal</button>
+    <button class="full sticky-action" id="newRound" style="display:none"><span data-sprite="next" data-size="22"></span> Next round</button>
     <button class="ghost full" id="backSetup">Back to setup</button>
   </section>
 
@@ -1340,11 +1346,125 @@ function playSound(kind){
 }
 
 const ROLE_META = {
-  civilian:   { icon: '🙂', label: 'CIVILIAN'   },
-  impostor:   { icon: '🕵️', label: 'IMPOSTOR'   },
-  undercover: { icon: '🎭', label: 'UNDERCOVER' },
-  seer:       { icon: '🔮', label: 'SEER'       }
+  civilian:   { icon: 'citizen', label: 'CIVILIAN'   },
+  impostor:   { icon: 'impostor', label: 'IMPOSTOR' },
+  undercover: { icon: 'mask', label: 'UNDERCOVER' },
+  seer:       { icon: 'crystal', label: 'SEER'       }
 };
+
+/* ---- custom pixel sprites: hand-authored grids, drawn to canvas.
+   No emoji, no image assets — the game stays single-file and offline.
+   '.' = transparent; every other char is a PALETTE entry. */
+const PALETTE = {
+  K: '#201a2e', S: '#f2c79b', H: '#6b4a2f', R: '#ff5468', G: '#f2b33d',
+  W: '#f7f3e9', T: '#45d6c8', N: '#2e3a5c', P: '#c99aff', B: '#5b8def'
+};
+const SPRITES = {
+  detective: [
+    "....KKKKKKKK....", "...KHHHHHHHHK...", "..KHHHHHHHHHHK..", "..KHHHHHHHHHHK..",
+    ".KKKKKKKKKKKKKK.", ".KSSSSSSSSSSSSK.", ".KSKSSSSSSSSKSK.", ".KSSSSSSSSSSSSK.",
+    ".KSSSSKKKKSSSSK.", "..KSSSSSSSSSSK..", "..KKKKKKKKKKKK..", ".KRRRGGGRRRRRRK.",
+    ".KRRRRRRRRRRRRK.", ".KRRRRRRRRRRRRK.", ".KKKKKKKKKKKKKK."
+  ],
+  citizen: [
+    "....KKKKKKKK....", "...KNNNNNNNNK...", "..KNNNNNNNNNNK..", "..NNNNNNNNNNNN..",
+    ".KKKKKKKKKKKKKK.", ".KSSSSSSSSSSSSK.", ".KSKSSSSSSSSKSK.", ".KSSSSSSSSSSSSK.",
+    ".KSSSSKKKKSSSSK.", "..KSSSSSSSSSSK..", "..KKKKKKKKKKKK..", ".KTTTTTTTTTTTTK.",
+    ".KTTTTTWWTTTTTK.", ".KTTTTTTTTTTTTK.", ".KKKKKKKKKKKKKK."
+  ],
+  impostor: [
+    ".....KKKKKK.....", "....KPPPPPPK....", "...KPPPPPPPPK...", "..KPPPPPPPPPPK..",
+    "..KPPKKKKKKPPK..", "..KPWWWWWWWWPK..", "..KPWKKKKKWPPK..", "..KPWWWWWWWWPK..",
+    "..KPPPPPPPPPPK..", "..KPPPPPPPPPPK..", "...KPPPPPPPPK...", "....KRRRRRRK....",
+    "..KKRRRRRRRRKK..", ".KRRRRRRRRRRRRK.", ".KRRRRRRRRRRRRK.", ".KKKKKKKKKKKKKK."
+  ],
+  mask: [
+    "...KKKKKKKKKK...", "..KWWWWWWWWWWK..", ".KWWWWWWWWWWWWK.", ".KWWKWWWWWWKWWK.",
+    ".KWWWWWWWWWWWWK.", ".KWWWKWWWWKWWWK.", "..KWWWWWWWWWWK..", "...KKKKKKKKKK..."
+  ],
+  crystal: [
+    ".....KKKKKK.....", "...KKPPPPPPKK...", "..KPPPPPPPPPPK..", ".KPPWWPPPPPPPPK.",
+    ".KPWWPPPPPPPPPK.", "..KPPPPPPPPPPK..", "...KPPPPPPPPK...", "....KKKKKKKK....",
+    ".....KNNNNK.....", "....KNNNNNNK....", "...KNNNNNNNNK...", "..KKKKKKKKKKKK.."
+  ],
+  lock: [
+    ".....KKKKKK.....", "....KGGGGGGK....", "...KGG....GGK...", "...KGG....GGK...",
+    "..KKKKKKKKKKKK..", "..KNNNNNNNNNNK..", ".KNNNNNNNNNNNNK.", ".KNNNKKKKKKNNNK.",
+    ".KNNNKGGGGKNNNK.", ".KNNNKGGGGKNNNK.", ".KNNNKKKKKKNNNK.", ".KNNNNNNNNNNNNK.",
+    "..KKKKKKKKKKKK.."
+  ],
+  card: [
+    "..KKKKKKKKKKKK..", ".KWWWWWWWWWWWWK.", ".KWKKKKKKKKKKWK.", ".KWKRRWWWWRRKWK.",
+    ".KWKWWGGGGWWKWK.", ".KWKWWGGGGWWKWK.", ".KWKWWGGGGWWKWK.", ".KWKWWWWWWWWKWK.",
+    ".KWKKKKKKKKKKWK.", ".KWWWWWWWWWWWWK.", "..KKKKKKKKKKKK.."
+  ],
+  bubble: [
+    "..KKKKKKKKKKKK..", ".KWWWWWWWWWWWWK.", ".KWWWWWWWWWWWWK.", ".KWWWWWWWWWWWWK.",
+    "...KWWWWWWK.....", "....KWWWK.......", ".....KW........."
+  ],
+  ballot: [
+    "....KKKKKKKK....", "...KWWWWWWWWK...", "...KWKKKKKKWK...", "....KWWWWWWK....",
+    "..KKKKKKKKKKKK..", ".KNNNNNNNNNNNNK.", ".KNNKKKKKKKKNNK.", ".KNNNNNNNNNNNNK.",
+    ".KNNNNNNNNNNNNK.", ".KKKKKKKKKKKKKK."
+  ],
+  phone: [
+    "..KKKKKKKKKK..", "..KBBBBBBBBK..", "..KBWWWWWWBK..", "..KBWBBBBWBK..",
+    "..KBWWWWWWBK..", "..KBWWKKWWBK..", "..KBWWWWWWBK..", "..KBBBBBBBBK..",
+    "..KKKKKKKKKK.."
+  ],
+  dice: [
+    ".KKKKKKKKKK.", "KWWWWWWWWWWK", "KWWKKWWKKWWK", "KWWWWWWWWWWK",
+    "KWWWWKKWWWWK", "KWWWWWWWWWWK", "KWWKKWWKKWWK", ".KKKKKKKKKK."
+  ],
+  next: [
+    "..K....K....", ".K.K..K.K...", "K..K.K..K...", "K..K.K..K...",
+    ".K.K..K.K...", "..K....K...."
+  ],
+  speaker: [
+    "...KK...............", "..KWWK...K..........", ".KWWWWK..K.K........",
+    "KWWWWWWWWWWKKK......", "KWWWWWWWWWWWWK......", "KWWWWWWWWWWWWK......",
+    ".KWWWWK..K.K........", "..KWWK...K..........", "...KK..............."
+  ],
+  speakerMute: [
+    "...KK...........", "..KWWK......K...", ".KWWWWK....K....", "KWWWWWWWWWWWK...",
+    "KWWWWWWWWWWK....", ".KWWWWK..K......", "..KWWK...K......", "...KK..........."
+  ],
+  eye: [
+    ".....KKKKKK.....", "...KK......KK...", "..K..........K..", ".K..KKKKKK..K...",
+    "K.KWWWWWWWWK.K..", "K.KWKPPPPKWK.K..", "K.KWWPPPPWWK.K..", ".K..KKKKKK..K...",
+    "..K..........K..", "...KK......KK...", ".....KKKKKK....."
+  ]
+};
+function spriteCanvas(name){
+  try {
+    const def = SPRITES[name]; if (!def) return null;
+    const c = document.createElement('canvas');
+    if (!c || typeof c.getContext !== 'function') return null;
+    const ctx = c.getContext('2d'); if (!ctx) return null;
+    c.width = def.rows[0].length * 4; c.height = def.rows.length * 4;
+    def.rows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++){
+        const col = PALETTE[row[x]];
+        if (col){ ctx.fillStyle = col; ctx.fillRect(x * 4, y * 4, 4, 4); }
+      }
+    });
+    return c;
+  } catch (e) { return null; }
+}
+function paintSprite(el, name, px){
+  if (!el) return;
+  const c = spriteCanvas(name);
+  el.textContent = '';
+  if (!c) return;                       // no canvas (stub DOM): leave empty, never fall back to emoji
+  c.style.width = px + 'px'; c.style.height = px + 'px';
+  c.classList.add('sprite-canvas');
+  el.appendChild(c);
+}
+function paintAllSprites(){
+  document.querySelectorAll('[data-sprite]').forEach(el => {
+    paintSprite(el, el.getAttribute('data-sprite'), parseInt(el.getAttribute('data-size') || '32', 10));
+  });
+}
 
 /* ===================== screen + focus (M1) ===================== */
 function show(id){
@@ -1625,7 +1745,7 @@ function showReveal(){
   const meta = ROLE_META[role];
   const banner = $('roleBanner');
   banner.className = 'role-banner role-' + role;
-  $('roleIcon').textContent = meta.icon;
+  paintSprite($('roleIcon'), meta.icon, 28);
   $('roleLabel').textContent = meta.label;
   $('roleMission').textContent = {
     civilian: 'You know the word. Give one clue that proves it — without saying it.',
@@ -1753,12 +1873,14 @@ $('newRound').onclick = () => { pickRound(); showPass(); };   // starter auto-ro
 $('backSetup').onclick = () => { roundNum = 0; $('historyList').textContent = ''; show('setup'); };
 $('soundToggle').onclick = () => {
   soundOn = !soundOn;
-  $('soundToggle').textContent = soundOn ? '🔊' : '🔇';
+  paintSprite($('soundSprite'), soundOn ? 'speaker' : 'speakerMute', 24);
   $('soundToggle').setAttribute('aria-pressed', String(soundOn));
   if (soundOn) playSound('click');
 };
 
 /* ===================== init ===================== */
+paintAllSprites();
+paintSprite($('soundSprite'), 'speaker', 24);
 renderCategoryChips();
 renderNames();
 updateCounts();
