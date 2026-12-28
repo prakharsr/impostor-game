@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Impostor — Pass &amp; Play</title>
+<style>
+  :root{
+    --bg1:#16132a; --bg2:#241a44; --bg3:#2e1b4d;
+    --card:rgba(255,255,255,.065); --card-brd:rgba(255,255,255,.13);
+    --ink:#f2eefc; --muted:#b3a7d6; --soft:#d8cff0;
+    --primary:#7c4dff; --primary2:#b388ff;
+    --civ:#4fc3f7; --imp:#ff5252; --uc:#ffb74d; --seer:#c792ff;
+    --radius:20px; --tap:48px;
+    --shadow:0 10px 30px rgba(0,0,0,.38);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{font-size:16px;}
+  body{
+    font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(1200px 700px at 50% -10%,var(--bg3) 0%,var(--bg2) 42%,var(--bg1) 100%);
+    background-attachment:fixed; color:var(--ink); min-height:100vh;
+    display:flex; justify-content:center; align-items:flex-start;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{width:100%;max-width:460px;padding:22px 16px 40px;}
+  @media (min-width:410px){ #app{max-width:480px;padding:26px 20px 44px;} }
+
+  .screen{display:none;animation:screenIn .34s cubic-bezier(.22,.8,.3,1);}
+  .screen.active{display:block;}
+  @keyframes screenIn{from{opacity:0;transform:translateY(14px) scale(.985);}to{opacity:1;transform:none;}}
+
+  .app-head{text-align:center;margin-bottom:20px;}
+  .app-head .logo{font-size:2.6rem;line-height:1;filter:drop-shadow(0 4px 10px rgba(124,77,255,.5));}
+  h1{font-size:1.85rem;letter-spacing:.4px;margin-top:6px;font-weight:800;
+     background:linear-gradient(90deg,#fff,#cbb8ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  h2{font-size:1.4rem;text-align:center;margin-bottom:6px;font-weight:750;}
+  h2:focus{outline:none;}
+  .sub{text-align:center;color:var(--muted);font-size:.97rem;margin:6px auto 0;max-width:34ch;line-height:1.45;}
+
+  .card{background:var(--card);border:1px solid var(--card-brd);border-radius:var(--radius);
+        padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);backdrop-filter:blur(6px);}
+  .card.tight{padding:14px 16px;}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .label{font-size:1.02rem;color:var(--soft);font-weight:600;}
+  .hintline{font-size:.86rem;color:var(--muted);margin-top:4px;line-height:1.4;}
+
+  button{font-family:inherit;border:none;border-radius:16px;cursor:pointer;font-size:1.04rem;font-weight:650;
+    min-height:var(--tap);padding:13px 20px;color:#fff;
+    background:linear-gradient(135deg,var(--primary),var(--primary2));
+    box-shadow:0 6px 18px rgba(124,77,255,.4);transition:transform .08s ease,filter .15s ease,box-shadow .15s;}
+  button:active{transform:scale(.97);}
+  button:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+  button.ghost{background:rgba(255,255,255,.1);box-shadow:none;border:1px solid var(--card-brd);color:var(--soft);}
+  button:disabled{opacity:.4;cursor:default;box-shadow:none;}
+  .full{width:100%;margin-top:12px;}
+
+  .stepper{display:flex;align-items:center;gap:14px;}
+  .step-btn{width:var(--tap);height:var(--tap);min-height:var(--tap);border-radius:14px;font-size:1.5rem;padding:0;
+    background:rgba(255,255,255,.12);box-shadow:none;border:1px solid var(--card-brd);line-height:1;}
+  .step-btn:disabled{opacity:.3;}
+  .count{font-size:1.5rem;min-width:38px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums;}
+
+  .switch{position:relative;width:56px;height:32px;flex:0 0 auto;border-radius:999px;background:rgba(255,255,255,.16);
+    border:1px solid var(--card-brd);cursor:pointer;transition:background .2s;min-height:0;padding:0;}
+  .switch .knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;
+    transition:transform .2s cubic-bezier(.3,.8,.3,1);box-shadow:0 2px 6px rgba(0,0,0,.4);}
+  .switch[aria-checked="true"]{background:linear-gradient(135deg,var(--primary),var(--primary2));border-color:transparent;}
+  .switch[aria-checked="true"] .knob{transform:translateX(24px);}
+  .switch:disabled{opacity:.35;cursor:default;}
+  .switch:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+
+  input.name{flex:1;background:rgba(255,255,255,.08);border:1px solid var(--card-brd);border-radius:12px;
+    color:#fff;padding:12px 14px;font-size:1rem;font-family:inherit;min-height:var(--tap);}
+  input.name:focus{outline:2px solid var(--primary);border-color:transparent;}
+  .name-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+  .name-num{color:var(--muted);min-width:24px;text-align:right;font-size:.92rem;font-weight:700;}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:16px 0;}
+  .pbtn{background:rgba(255,255,255,.08);box-shadow:none;border:1px solid var(--card-brd);
+    padding:15px 8px;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:var(--tap);}
+  .pbtn.picked{background:linear-gradient(135deg,var(--primary),var(--primary2));border-color:transparent;box-shadow:0 6px 18px rgba(124,77,255,.4);}
+
+  .cat-chip{display:inline-block;background:rgba(124,77,255,.22);border:1px solid rgba(179,136,255,.6);
+    color:#e9e0ff;border-radius:999px;padding:7px 18px;font-size:.95rem;font-weight:650;}
+  .round-chip{display:inline-block;background:rgba(255,255,255,.08);border:1px solid var(--card-brd);
+    color:var(--muted);border-radius:999px;padding:5px 14px;font-size:.82rem;font-weight:700;letter-spacing:.4px;}
+
+  .dots{display:flex;gap:7px;justify-content:center;margin:14px 0 6px;flex-wrap:wrap;}
+  .dot{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.18);transition:background .25s,transform .25s;}
+  .dot.done{background:var(--primary2);}
+  .dot.now{background:#fff;transform:scale(1.25);}
+
+  .pass-name{text-align:center;font-size:2.1rem;font-weight:800;margin:8px 0 4px;letter-spacing:.3px;}
+  .player-line{text-align:center;color:var(--muted);font-size:.95rem;font-weight:600;}
+  .warn{text-align:center;color:#ffcc80;font-size:.92rem;margin-top:14px;line-height:1.45;
+    background:rgba(255,183,77,.1);border:1px solid rgba(255,183,77,.28);border-radius:14px;padding:11px 14px;}
+
+  .role-banner{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 12px;
+    padding:11px 16px;border-radius:16px;font-weight:800;font-size:1.12rem;letter-spacing:.3px;border:1px solid transparent;}
+  .role-banner .ric{font-size:1.5rem;line-height:1;}
+  .role-civilian{background:rgba(79,195,247,.14);border-color:rgba(79,195,247,.45);color:#bfe9ff;}
+  .role-impostor{background:rgba(255,82,82,.16);border-color:rgba(255,82,82,.5);color:#ffcdd2;}
+  .role-undercover{background:rgba(255,183,77,.16);border-color:rgba(255,183,77,.5);color:#ffe0b2;}
+  .role-seer{background:rgba(199,146,255,.16);border-color:rgba(199,146,255,.5);color:#e6d4ff;}
+
+  #wordCard{position:relative;border-radius:22px;padding:26px 18px;text-align:center;margin:14px 0;
+    background:var(--card);border:2px dashed rgba(255,255,255,.28);user-select:none;-webkit-user-select:none;
+    touch-action:none;-webkit-touch-callout:none;min-height:210px;display:flex;flex-direction:column;
+    justify-content:center;gap:12px;overflow:hidden;box-shadow:var(--shadow);}
+  #wordCard.role-impostor{border-color:rgba(255,82,82,.6);background:rgba(255,82,82,.1);}
+  #wordCard.role-undercover{border-color:rgba(255,183,77,.55);background:rgba(255,183,77,.08);}
+  #wordCard.role-seer{border-color:rgba(199,146,255,.55);background:rgba(199,146,255,.08);}
+  #wordCard.role-civilian{border-color:rgba(79,195,247,.5);background:rgba(79,195,247,.07);}
+
+  #cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    background:linear-gradient(150deg,#2a2150,#1b1636);border-radius:20px;cursor:pointer;z-index:3;
+    transition:opacity .3s ease,transform .3s ease;}
+  #cover .lock{font-size:2.4rem;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5));}
+  #cover .hold-label{font-size:1.05rem;font-weight:700;color:#e9e0ff;}
+  #cover .hold-sub{font-size:.86rem;color:var(--muted);max-width:26ch;line-height:1.4;}
+  #cover .ring{position:absolute;inset:0;border-radius:20px;border:3px solid transparent;pointer-events:none;}
+  #wordCard.holding #cover .ring{border-color:rgba(179,136,255,.85);animation:ringPulse .9s ease infinite;}
+  @keyframes ringPulse{0%,100%{opacity:.35;}50%{opacity:1;}}
+  #wordCard.revealed #cover{opacity:0;transform:scale(1.04);pointer-events:none;}
+
+  #wordText{font-size:2.2rem;font-weight:800;letter-spacing:.5px;position:relative;z-index:2;min-height:1.2em;}
+  #wordText.empty{opacity:0;}
+  .role-note{font-size:.95rem;line-height:1.5;color:var(--soft);position:relative;z-index:2;
+    background:rgba(0,0,0,.22);border-radius:12px;padding:10px 13px;}
+  .hold-hint{color:var(--muted);font-size:.9rem;}
+
+  .imp-title{font-size:1.6rem;font-weight:800;color:#ff8a80;position:relative;z-index:2;}
+  .imp-note{color:#f0d6d6;font-size:.97rem;line-height:1.5;position:relative;z-index:2;}
+  .hint-box{margin-top:6px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.16);border-radius:14px;
+    padding:13px 15px;display:flex;align-items:center;gap:12px;position:relative;z-index:2;text-align:left;}
+  .hint-label{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;}
+  .hint-text{font-size:1.12rem;font-weight:650;line-height:1.4;margin-top:3px;min-height:1.2em;}
+  .hint-btn{padding:9px 16px;font-size:.9rem;margin-left:auto;min-height:40px;flex:0 0 auto;}
+
+  .confirm-bar{margin-top:6px;}
+  .rules{list-style:none;margin:6px 0 0;display:flex;flex-direction:column;gap:9px;}
+  .rules li{display:flex;gap:10px;align-items:flex-start;font-size:.96rem;color:var(--soft);line-height:1.42;}
+  .rules .rn{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:rgba(124,77,255,.3);
+    border:1px solid rgba(179,136,255,.5);display:flex;align-items:center;justify-content:center;
+    font-size:.8rem;font-weight:800;color:#e9e0ff;}
+  .history{margin-top:12px;display:flex;flex-direction:column;gap:8px;}
+  .hist-item{background:rgba(0,0,0,.2);border:1px solid var(--card-brd);border-radius:12px;padding:10px 13px;
+    font-size:.9rem;color:var(--soft);line-height:1.45;animation:screenIn .3s ease;}
+  .hist-item b{color:#fff;}
+  .reveal-roles{margin-top:10px;display:flex;flex-direction:column;gap:7px;}
+  .reveal-line{font-size:.98rem;color:var(--soft);}
+  .reveal-line b{color:#fff;}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);
+    white-space:nowrap;border:0;}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- SETUP -->
+  <section class="screen active" id="setup" aria-labelledby="setupTitle">
+    <div class="app-head">
+      <div class="logo">🕵️</div>
+      <h1 id="setupTitle" tabindex="-1">Impostor</h1>
+      <p class="sub">Everyone gets a secret word — except the impostor. Pass one phone around the circle.</p>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <span class="label">Players</span>
+        <div class="stepper">
+          <button class="step-btn" id="minusP" aria-label="Fewer players">−</button>
+          <span class="count" id="pCount" aria-live="off">7</span>
+          <button class="step-btn" id="plusP" aria-label="More players">+</button>
+        </div>
+      </div>
+      <div class="hintline">3–12 players. At least 2 must be civilians.</div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <span class="label">Impostors</span>
+        <div class="stepper">
+          <button class="step-btn" id="minusI" aria-label="Fewer impostors">−</button>
+          <span class="count" id="iCount">1</span>
+          <button class="step-btn" id="plusI" aria-label="More impostors">+</button>
+        </div>
+      </div>
+      <div class="hintline" id="impHint">The impostor knows nothing — they bluff.</div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <span class="label">Undercover role</span>
+          <div class="hintline">One extra player gets a <b>related but different</b> word. They know they are not the impostor.</div>
+        </div>
+        <button class="switch" id="ucSwitch" role="switch" aria-checked="false" aria-label="Undercover role">
+          <span class="knob"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <span class="label">Seer role</span>
+          <div class="hintline">One player knows the secret word <b>and</b> is told to quietly help catch the impostor. No extra powers.</div>
+        </div>
+        <button class="switch" id="seerSwitch" role="switch" aria-checked="false" aria-label="Seer role">
+          <span class="knob"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <span class="label">Impostor gets a hint</span>
+          <div class="hintline">A vague nudge toward the word. Off = pure bluff.</div>
+        </div>
+        <button class="switch" id="hintSwitch" role="switch" aria-checked="true" aria-label="Impostor gets a hint">
+          <span class="knob"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card" id="namesCard">
+      <div class="label" style="margin-bottom:10px">Names <span style="color:var(--muted);font-weight:500">(optional)</span></div>
+      <div id="nameRows"></div>
+    </div>
+    <button class="full" id="toStarter">Next →</button>
+  </section>
+
+  <!-- PICK STARTER -->
+  <section class="screen" id="starter" aria-labelledby="starterTitle">
+    <div class="app-head"><div class="logo">🎯</div><h2 id="starterTitle" tabindex="-1">Who starts?</h2>
+      <p class="sub">Pick the first player — the phone passes left from there. The starter <b>rotates</b> every round.</p></div>
+    <div class="grid" id="starterGrid"></div>
+    <button class="ghost full" id="randomStarter">🎲 Random</button>
+    <button class="full" id="startRound" disabled>Start the round</button>
+  </section>
+
+  <!-- PASS DEVICE -->
+  <section class="screen" id="pass" aria-labelledby="passTitle">
+    <div class="app-head"><div class="logo">📱</div>
+      <p class="player-line" id="passProgress"></p>
+      <h2 id="passTitle" tabindex="-1">Pass the phone to</h2></div>
+    <div class="dots" id="passDots" aria-hidden="true"></div>
+    <div class="pass-name" id="passName"></div>
+    <p class="warn">Make sure nobody else is looking at the screen!</p>
+    <button class="full" id="iHaveIt" style="margin-top:20px">I have the phone 👀</button>
+  </section>
+
+  <!-- REVEAL -->
+  <section class="screen" id="reveal" aria-labelledby="revealName">
+    <div class="row" style="justify-content:center;gap:10px;margin-bottom:6px">
+      <span class="round-chip" id="roundChip"></span>
+      <span class="cat-chip" id="catChip"></span>
+    </div>
+    <div class="dots" id="revealDots" aria-hidden="true"></div>
+    <h2 id="revealName" tabindex="-1"></h2>
+    <div class="role-banner" id="roleBanner"><span class="ric" id="roleIcon"></span><span id="roleLabel"></span></div>
+
+    <div id="wordCard">
+      <!-- cover + hold for word-roles (civilian / seer / undercover) -->
+      <div id="coverView">
+        <div id="wordText" class="empty"></div>
+        <div class="role-note" id="roleNote" style="display:none"></div>
+      </div>
+      <div id="cover" role="button" tabindex="0" aria-label="Hold to reveal your word">
+        <span class="ring"></span>
+        <span class="lock">🔒</span>
+        <span class="hold-label">Hold to reveal</span>
+        <span class="hold-sub" id="coverSub">Press and hold — a tap will never show the word.</span>
+      </div>
+      <!-- impostor view -->
+      <div id="impView" style="display:none">
+        <div class="imp-title">🕵️ You are the IMPOSTOR</div>
+        <p class="imp-note" style="margin-top:8px">You don't know the word.<br>Listen to the clues, bluff, and blend in.</p>
+        <div id="hintBox" class="hint-box" style="display:none">
+          <div style="flex:1">
+            <div class="hint-label">Your hint</div>
+            <div class="hint-text" id="hintText"></div>
+          </div>
+          <button class="hint-btn ghost" id="hintToggle" aria-label="Show or hide your hint">Show</button>
+        </div>
+      </div>
+    </div>
+    <button class="full confirm-bar" id="hideNext">I'm done — hide &amp; pass on →</button>
+  </section>
+
+  <!-- DONE / CLUE PHASE -->
+  <section class="screen" id="done" aria-labelledby="doneTitle">
+    <div class="app-head"><div class="logo">🗣️</div><h2 id="doneTitle" tabindex="-1">Clue time!</h2>
+      <p class="sub">Every player has their role. Now go around the circle.</p></div>
+    <div class="card">
+      <div class="row"><span class="label">Round <b id="doneRound"></b></span><span class="cat-chip" id="doneCategory"></span></div>
+    </div>
+    <div class="card">
+      <div class="label" style="margin-bottom:8px">How the clue phase works</div>
+      <ul class="rules">
+        <li><span class="rn">1</span><span>Go around the circle. Each player says <b>one clue</b> about the word — a word or short phrase.</span></li>
+        <li><span class="rn">2</span><span>Never say the word itself, the <b>category</b>, or any player's <b>name</b>.</span></li>
+        <li><span class="rn">3</span><span>Civilians: prove you know it. <b>Impostor:</b> listen, bluff, and blend in.</span></li>
+        <li><span class="rn">4</span><span>When everyone has spoken, vote on who you think the impostor is.</span></li>
+      </ul>
+    </div>
+    <div class="card" id="resultCard" style="display:none;text-align:center">
+      <div class="label" style="margin-bottom:6px">The secret word was</div>
+      <div class="pass-name" id="doneWord" style="font-size:1.7rem"></div>
+      <div class="reveal-roles" id="doneRoles"></div>
+      <div class="history" id="historyList"></div>
+    </div>
+    <button class="full" id="voteDone">We voted — reveal 🗳️</button>
+    <button class="full" id="newRound" style="display:none">🔄 Next round</button>
+    <button class="ghost full" id="backSetup">Back to setup</button>
+  </section>
+
+  <div id="srAnnounce" class="sr-only" aria-live="polite" role="status"></div>
+</div>
+
+<script>
+/* ---- config: the only place tunables live ---- */
+const CONFIG = {
+  minPlayers: 3, maxPlayers: 12,
+  minImpostors: 1, maxImpostors: 3,
+  defaultPlayers: 7,
+  maxNameLength: 14,
+  minCivilians: 2,
+  holdRevealDelayMs: 450,
+  defaultHints: true,
+  defaultUndercover: false,
+  defaultSeer: false,
+  maxSeer: 1,
+  maxUndercover: 1
+};
+
+/* each entry: [word, vagueHint, undercoverWord, undercoverHint].
+   Hints are deliberately oblique (mood / scene / weak association), never a
+   definition. No hint contains any bank word as a whole word; all are unique. */
+const WORDS = {
+  "Food & Drinks": [
+    [
+      "Pizza",
+      "A round sharing that stretches into strings when lifted at a late gathering",
+      "Biryani",
+      "A celebratory pot carried to weddings, opened at a signal"
+    ],
+    [
+      "Biryani",
+      "Layers hidden under a lid, rice kissed by spice, served with ceremony",
+      "Pizza",
+      "Cardboard and corners, handed around a crowded table"
+    ],
+    [
+      "Sushi",
+      "Small precise bites from a far island culture, cool and rolled",
+      "Samosa",
+      "A golden pocket split open, steam escaping on a cold night"
+    ],
+    [
+      "Samosa",
+      "Fried triangle, crisp shell, warm filling, a street-corner treat",
+      "Sushi",
+      "Neat little rows on a black tray, dipped and slipped away"
+    ],
+    [
+      "Pancakes",
+      "A slow morning, a wobbling stack drowned in something sweet",
+      "Ice Cream",
+      "A losing race against the sun, dripping down a hand"
+    ],
+    [
+      "Ice Cream",
+      "A cold cup that betrays you in the heat, sweet fingers afterwards",
+      "Pancakes",
+      "Flip, stack, and pour — a breakfast that feels like a treat"
+    ],
+    [
+      "Butter Chicken",
+      "An orange bowl, rich and glossy, scooped with soft bread",
+      "Maggi",
+      "A midnight craving, a tiny pot bubbling on a stove"
+    ],
+    [
+      "Maggi",
+      "Two minutes of waiting, a steaming bowl, comfort after a long day",
+      "Butter Chicken",
+      "Creamy and heavy, spooned up with bread at a family table"
+    ]
+  ],
+  "Street Food": [
+    [
+      "Pani Puri",
+      "A hollow crisp ball, filled at a stall, popped in one bite",
+      "Vada Pav",
+      "A soft bun crushed around a spicy potato, wrapped in paper"
+    ],
+    [
+      "Vada Pav",
+      "A quick hug from a city platform, a potato slice between pillowy halves",
+      "Pani Puri",
+      "Tiny spheres lined up, a hole poked, filled and passed around"
+    ],
+    [
+      "Momos",
+      "Steamed or fried dumplings, tucked around meat or veg, with a sharp chutney",
+      "Tacos",
+      "An open fold of corn, loaded and tilted against a hungry mouth"
+    ],
+    [
+      "Tacos",
+      "A handheld shell that holds everything together, eaten with two hands",
+      "Momos",
+      "A pleated little parcel, steamed in a bamboo basket"
+    ],
+    [
+      "Chole Bhature",
+      "A puffed cloud of dough beside a spicy pulse bowl, a weekend indulgence",
+      "Pav Bhaji",
+      "A buttery mash topped with a soft roll, sizzling on a flat griddle"
+    ],
+    [
+      "Pav Bhaji",
+      "Chopped vegetables mashed and buttered, served with toasted bread",
+      "Chole Bhature",
+      "Fluffy fried bread and a tangy curry, a heavy midday meal"
+    ],
+    [
+      "Spring Rolls",
+      "A crisp cylinder, shattered between teeth, a filling hidden inside",
+      "Momos",
+      "A golden folded snack, a sweet-and-sour dip on the side"
+    ],
+    [
+      "Corn on the Cob",
+      "A stick held at a roadside stall, teeth scraping rows, butter on the chin",
+      "Tacos",
+      "A warm corn-fold, filled and pressed, eaten with one hand"
+    ]
+  ],
+  "Animals": [
+    [
+      "Elephant",
+      "A gentle giant that never forgets, a rumble heard across the plain",
+      "Giraffe",
+      "A tall quiet browser reaching where nothing else can"
+    ],
+    [
+      "Giraffe",
+      "A long-necked silhouette against the trees, a tongue ready for thorns",
+      "Elephant",
+      "A heavy stomper with a flexible nose, dusting itself at dusk"
+    ],
+    [
+      "Octopus",
+      "Eight arms, three hearts, a master of disguise on the reef",
+      "Shark",
+      "A fin cutting smooth through the water, ancient and cold"
+    ],
+    [
+      "Shark",
+      "An orange-red alarm in the deep, famous for its dorsal fin",
+      "Octopus",
+      "A boneless drifter that changes colour and squeezes through cracks"
+    ],
+    [
+      "Penguin",
+      "A tuxedoed bird that waddles on ice and dives like a rocket",
+      "Kangaroo",
+      "A hopping pouch-carrier bounding across dry plains"
+    ],
+    [
+      "Kangaroo",
+      "Strong legs, a built-in pocket, a shadow that hops at dusk",
+      "Penguin",
+      "Slips on land, flies underwater, stands in a huddled crowd"
+    ],
+    [
+      "Owl",
+      "A silent night watcher that turns its head almost too far",
+      "Sloth",
+      "A slow upside-down clinger that barely moves for days"
+    ],
+    [
+      "Sloth",
+      "The world's slowest mover, hanging from a branch, algae in its fur",
+      "Owl",
+      "Big eyes glowing at midnight, a soft hoot, a head spin"
+    ]
+  ],
+  "Nature": [
+    [
+      "Rainbow",
+      "An arc of colour after the storm, a bridge nobody can walk on",
+      "Sunset",
+      "The sky catching fire before the dark, a pink-orange fade"
+    ],
+    [
+      "Sunset",
+      "A slow sink of the sun, long shadows, a warm goodbye to the day",
+      "Rainbow",
+      "Seven colours strung across the wet air after the downpour"
+    ],
+    [
+      "Volcano",
+      "A peak that wakes with fire and ash, buried cities beneath",
+      "Earthquake",
+      "The ground shuddering without warning, walls cracking, a low rumble"
+    ],
+    [
+      "Earthquake",
+      "A sudden shake that topples buildings, the soil refusing to settle",
+      "Volcano",
+      "A cone that erupts, lava flowing, the sky darkened with ash"
+    ],
+    [
+      "Waterfall",
+      "A roaring curtain of water dropping off a ledge, mist on your face",
+      "Mountain",
+      "A steep rocky face where a stream tumbles, a pool churning at its base"
+    ],
+    [
+      "Glacier",
+      "A slow river of ice carving the valley over centuries",
+      "Waterfall",
+      "Water falling from a height into a foaming basin below"
+    ],
+    [
+      "Forest",
+      "A green cathedral of trees, dappled light, the smell of damp earth",
+      "Mountain",
+      "A rocky giant touching the clouds, cold air at its peak"
+    ],
+    [
+      "Mountain",
+      "A towering rise that tests your legs, snow on its crown",
+      "Forest",
+      "Endless trees, birdsong, a trail vanishing into the green"
+    ]
+  ],
+  "Places": [
+    [
+      "Beach",
+      "Toe-sinking sand, a vast watery horizon, a burning sky at the end",
+      "Airport",
+      "A hall of announcements and running, where you leave the ground"
+    ],
+    [
+      "Airport",
+      "A concrete campus of gates and metal detectors, a departures board clicking",
+      "Beach",
+      "Shells, salt air, a blanket spread on warm grains"
+    ],
+    [
+      "Library",
+      "A hushed warehouse of pages, a finger raised for silence",
+      "Hospital",
+      "Corridors of beeping machines, white coats, waiting rooms"
+    ],
+    [
+      "Hospital",
+      "A place of needles and healing, monitors beeping, long nights",
+      "Library",
+      "Rows of quiet shelves, a stamp of due dates, dust motes"
+    ],
+    [
+      "Casino",
+      "A neon room of chips and chance, the click of cards, no clocks",
+      "Gym",
+      "Clanging iron, mirrored walls, sweat and counted reps"
+    ],
+    [
+      "Gym",
+      "A room of weights and treadmills, motivation on a hot day",
+      "Casino",
+      "Green felt, spinning wheels, a dealer's calm face"
+    ],
+    [
+      "Temple",
+      "A bell, a flower offering, a barefoot step onto cool stone",
+      "Train Station",
+      "A platform crowd, an announcement, steel wheels on rails"
+    ],
+    [
+      "Train Station",
+      "A noisy concourse of schedules, suitcases, and whistling horns",
+      "Temple",
+      "A sacred hall, incense, a thread on a wrist, circles of devotees"
+    ]
+  ],
+  "Objects": [
+    [
+      "Umbrella",
+      "A collapsible roof you carry, opened only when the sky falls",
+      "Mirror",
+      "A cold surface that gives back your own face, truth without words"
+    ],
+    [
+      "Mirror",
+      "A framed sheet of glass that never blinks, showing what you hide",
+      "Umbrella",
+      "A folded canopy snapped open over a rainy head"
+    ],
+    [
+      "Candle",
+      "A small wax flame that flickers when the power dies",
+      "Laptop",
+      "A hinged screen on your lap, a glowing rectangle of work"
+    ],
+    [
+      "Laptop",
+      "A portable window to everything, keys clicking in a cafe",
+      "Candle",
+      "A melting stick of light, a sudden blackout saviour"
+    ],
+    [
+      "Backpack",
+      "Two straps, a main compartment, a student's or trekker's companion",
+      "Wallet",
+      "A small folded leather home for cards and paper money"
+    ],
+    [
+      "Wallet",
+      "A flattened rectangle in a pocket, holding identity and cash",
+      "Backpack",
+      "A shoulders-slung bag zipped with books and a water bottle"
+    ],
+    [
+      "Telescope",
+      "A tube pointed upward, pulling distant stars closer",
+      "Chairs",
+      "Four legs and a back, lined up in a row for sitting"
+    ],
+    [
+      "Chairs",
+      "A seat with a back, arranged in rows, someone must find one for you",
+      "Telescope",
+      "An eyepiece aimed at the night sky, balanced on a tripod"
+    ]
+  ],
+  "Jobs": [
+    [
+      "Doctor",
+      "A white-coat listener, a stethoscope, a prescription scribbled",
+      "Chef",
+      "A hat over a hot stove, a taste test, orders shouted"
+    ],
+    [
+      "Chef",
+      "A kitchen commander, knives flashing, plates decorated and sent out",
+      "Doctor",
+      "A house call, a tongue depressor, a diagnosis delivered gently"
+    ],
+    [
+      "Teacher",
+      "A chalk-duster explaining until it clicks, patience on display",
+      "Pilot",
+      "A view from the cockpit, an accent over an intercom"
+    ],
+    [
+      "Pilot",
+      "A sky-driver in uniform, a yoke between gloved hands",
+      "Teacher",
+      "A board of scribbles, a bell for break, futures being shaped"
+    ],
+    [
+      "Firefighter",
+      "A helmet racing toward smoke, a hose heavier than a tree",
+      "Magician",
+      "A flourish of cards, a smoke bomb, applause on cue"
+    ],
+    [
+      "Magician",
+      "A sleight-of-hand performer, an assistant, a dramatic pause",
+      "Firefighter",
+      "A shiny badge, a pole down, a jacket thrown in triumph"
+    ],
+    [
+      "Farmer",
+      "Muddy boots, a sowing season, a harvest counted in sacks",
+      "Cricketer",
+      "White clothes, a swing, a boundary chased across a field"
+    ],
+    [
+      "Cricketer",
+      "Pads and a bat, a stadium chanting, a wicket fallen or saved",
+      "Farmer",
+      "Hands in the soil, a monsoon wait, green rows stretching out"
+    ]
+  ],
+  "Sports & Games": [
+    [
+      "Cricket",
+      "A willow bat, a red ball, a held breath before a boundary",
+      "Chess",
+      "A 64-cell war, kings and queens, a clock ticking"
+    ],
+    [
+      "Chess",
+      "A silent board battle, a piece sacrificed, a mate announced",
+      "Cricket",
+      "Umpires, overs, a crowd erupting at a six"
+    ],
+    [
+      "Swimming",
+      "Goggles, lanes, a rhythmic breath, water rushing past the ears",
+      "Bowling",
+      "A heavy sphere rolled, pins scattering, a strike celebrated"
+    ],
+    [
+      "Bowling",
+      "Special-soled shoes, a gutter ball, ten pins clattering down",
+      "Swimming",
+      "A splash and a glide, lengths counted in a pool"
+    ],
+    [
+      "Tennis",
+      "A fuzzy ball, a crossed net, a grunt on the swing",
+      "Skiing",
+      "Two narrow planks, a snowy slope, a pole planted for balance"
+    ],
+    [
+      "Skiing",
+      "Snow underfoot, a downhill rush, a chairlift ride back up",
+      "Tennis",
+      "A baseline rally, a love called out, a racket's sweet spot"
+    ],
+    [
+      "Boxing",
+      "A squared ring, gloved fists, a bell to start and end",
+      "Badminton",
+      "A feathered projectile, a light racket, a court divided by a net"
+    ],
+    [
+      "Badminton",
+      "A shuttlecock flicked high, wrist work, a smash down the line",
+      "Boxing",
+      "A mouthguard, rounds, a corner between jabs"
+    ]
+  ],
+  "Movies & Shows": [
+    [
+      "Titanic",
+      "A doomed voyage, an icy sea, a love that sinks with the ship",
+      "Inception",
+      "Layers of dreams, a spinning top, a city folding in half"
+    ],
+    [
+      "Inception",
+      "A nested dream heist, a totem spun, a loose end questioned",
+      "Titanic",
+      "An iceberg romance, a steamer's last night, a door at the bottom"
+    ],
+    [
+      "Harry Potter",
+      "A lightning-marked boy, a wizard school, a letter arriving uninvited",
+      "Frozen",
+      "Two sisters, one with cold powers, an anthem about letting go"
+    ],
+    [
+      "Frozen",
+      "A kingdom of ice, a reindeer, a snowman who wants warmth",
+      "Harry Potter",
+      "A school acceptance, a ride from a platform, a wand choosing its wizard"
+    ],
+    [
+      "Stranger Things",
+      "Kids on bikes versus a monster, a small town's eighties secrets",
+      "Joker",
+      "A painted smile, a chaotic clown, a city sliding into madness"
+    ],
+    [
+      "Joker",
+      "A gaslit grin, a staircase, a balloon, chaos as a philosophy",
+      "Stranger Things",
+      "A girl with powers, an upside-down world, a walkie-talkie crackle"
+    ],
+    [
+      "Friends",
+      "Six roommates, a coffee-house perch, a sofa that never changes",
+      "Spider-Man",
+      "A masked climber, a web slung, a responsibility stated"
+    ],
+    [
+      "Spider-Man",
+      "A wall-crawler in red and blue, a city to swing over",
+      "Joker",
+      "A purple-suited madman, a laugh that is not joy, a city's nightmare"
+    ]
+  ],
+  "Activities": [
+    [
+      "Camping",
+      "A canvas tent, a crackling fire, stars overhead instead of a ceiling",
+      "Fishing",
+      "A quiet rod by the water, patience, a sudden tug"
+    ],
+    [
+      "Fishing",
+      "A baited hook, a waiting game, a catch or a clean release",
+      "Camping",
+      "A tent pegged into dirt, marshmallows roasted over coals"
+    ],
+    [
+      "Karaoke",
+      "A handheld mic, scrolling lyrics, an audience that may not deserve you",
+      "Dancing",
+      "A beat felt in the feet, a body loose, a floor for moving"
+    ],
+    [
+      "Dancing",
+      "Rhythm claimed by the hips, a crowd's energy, arms in the air",
+      "Karaoke",
+      "A song chosen, a screen of words, a note held or missed"
+    ],
+    [
+      "Painting",
+      "Brushes, a canvas, colours mixed, a blank thing becoming something",
+      "Cooking",
+      "A chopping board, a hot pan, flavours layered and tasted"
+    ],
+    [
+      "Cooking",
+      "A kitchen experiment, a recipe followed or ignored, a meal born",
+      "Painting",
+      "Pigment on a surface, a palette, a still life observed"
+    ],
+    [
+      "Board Games",
+      "Pieces on a board, dice rolled, a friendship tested by the rules",
+      "Road Trip",
+      "A packed boot, a highway unspooling, snacks and a shared playlist"
+    ],
+    [
+      "Road Trip",
+      "Miles of asphalt, a sung-along radio, a roadside diner stop",
+      "Camping",
+      "A wilderness night, a sleeping bag, a log fire's glow"
+    ]
+  ],
+  "Festivals": [
+    [
+      "Diwali",
+      "A night of a thousand lamps, sweets exchanged, the sky lit with sparks",
+      "Holi",
+      "A colour storm, water guns, white clothes dyed in every hue"
+    ],
+    [
+      "Holi",
+      "Pigments thrown, a playful chaos, spring welcomed with wet colours",
+      "Diwali",
+      "Lights lining a balcony, fireworks, a clean slate wished for"
+    ],
+    [
+      "Eid",
+      "A morning feast after a month of dawn fasts, new clothes, embraces",
+      "Christmas",
+      "A decorated evergreen, stockings, a red-suited gift-bringer"
+    ],
+    [
+      "Christmas",
+      "Snowy imagery, a tree of lights, a family gathering, presents unwrapped",
+      "Eid",
+      "A crescent moon announced, a communal prayer, meat and sweets shared"
+    ],
+    [
+      "Durga Puja",
+      "A clay goddess immersed in water, dhak beats, a crowd at the pandal",
+      "Onam",
+      "A harvest boat race, a floral carpet, a feast on banana leaves"
+    ],
+    [
+      "Onam",
+      "A snake-boat spectacle, a flower carpet, a sadhya served on leaves",
+      "Durga Puja",
+      "Idols of a goddess, dhak beats, a five-day farewell immersion"
+    ],
+    [
+      "Pongal",
+      "A boiling pot of rice, the sun honoured, a cow decorated with beads",
+      "Baisakhi",
+      "A spring welcome, a dhol beat, a swirl of dancers in a field"
+    ],
+    [
+      "Baisakhi",
+      "A harvest celebration, a dhol beat, a group dance among golden crops",
+      "Pongal",
+      "A pot of milk and rice boiling over, thanks given to the weather"
+    ]
+  ],
+  "Mythology": [
+    [
+      "Rama",
+      "An exiled prince, a bow, a kingdom regained, a devotion epic",
+      "Krishna",
+      "A cowherd musician, a charioteer, a philosophy delivered on a battlefield"
+    ],
+    [
+      "Krishna",
+      "A butter-thief turned statesman, a blue-hued guide, a war's counsel",
+      "Rama",
+      "An arrow-bound prince, an axe duel, a bridge built to an island"
+    ],
+    [
+      "Zeus",
+      "A thunder-throwing king on a peak, a laurel, grudges kept for ages",
+      "Thor",
+      "A hammer that returns, a red beard, a storm summoned at will"
+    ],
+    [
+      "Thor",
+      "A god of thunder with a magical hammer, goats pulling a chariot",
+      "Zeus",
+      "A bearded ruler of sky, a lightning bolt, an eagle at his side"
+    ],
+    [
+      "Hanuman",
+      "A sea-leaping devotee, a mace, a peak carried in one hand",
+      "Ganesha",
+      "A tusked remover of obstacles, a sweet offering, a mouse companion"
+    ],
+    [
+      "Ganesha",
+      "A broken-tusk scribe, an obstacle-eater, first invoked at new starts",
+      "Hanuman",
+      "A wind-god's son, a mighty leap, a loyalty song"
+    ],
+    [
+      "Poseidon",
+      "A trident-waver of seas, a chariot of horses, a quick temper",
+      "Athena",
+      "A woven aegis, a craftsman's wisdom, born fully armoured"
+    ],
+    [
+      "Athena",
+      "A grey-eyed strategist, an olive tree, a loom and a spear",
+      "Zeus",
+      "The sky-father, a throne on a summit, a bolt never thrown twice the same"
+    ]
+  ],
+  "Technology": [
+    [
+      "Smartphone",
+      "A glass rectangle, a thumb scrolling, a camera always ready",
+      "Wi-Fi",
+      "Invisible waves filling a room, a password shared, a buffering circle"
+    ],
+    [
+      "Wi-Fi",
+      "A router's blink, a signal bar, a connection that follows you home",
+      "Smartphone",
+      "A pocket computer, a face unlock, a battery anxiety"
+    ],
+    [
+      "Robot",
+      "A metal servant, a beep, a task automated, a sci-fi dream",
+      "Drone",
+      "A buzzing quadcopter, a camera bird's-eye, a controller's thumbs"
+    ],
+    [
+      "Drone",
+      "A flying camera platform, propellers whining, a handler on the ground",
+      "Robot",
+      "A humanoid machine, a factory arm, a voice that replies"
+    ],
+    [
+      "Internet",
+      "A global web of servers, a search box, a network that never sleeps",
+      "Cloud Storage",
+      "Files floating off your device, a sync icon, a remote vault"
+    ],
+    [
+      "Cloud Storage",
+      "Your photos not on your phone, a login, a download link",
+      "Internet",
+      "Everything reachable, a link clicked, a world at your fingertips"
+    ],
+    [
+      "Artificial Intelligence",
+      "A chat that answers, a neural net, an image conjured from words",
+      "Virtual Reality",
+      "A headset swallowing your view, a world rendered all around you"
+    ],
+    [
+      "Virtual Reality",
+      "An immersive simulation, controllers in hand, a room that is not yours",
+      "Robot",
+      "A servo-moving figure, a programmed task, a thinking-machine companion"
+    ]
+  ],
+  "Music": [
+    [
+      "Guitar",
+      "Six strings, a strum, chords pressed, a song picked out",
+      "Drums",
+      "Sticks on skins, a backbeat, a cymbal crash"
+    ],
+    [
+      "Drums",
+      "A rhythm section's engine, a hi-hat, a solo fill, sweat under a cap",
+      "Guitar",
+      "A fretted neck, a pick, an amp glowing, a riff"
+    ],
+    [
+      "Piano",
+      "Ivory and ebony keys, a bench, a classical or jazz piece",
+      "Violin",
+      "A bowed string under the chin, rosin dust, a concert hall seat"
+    ],
+    [
+      "Violin",
+      "Four strings, a bow's drag, a bridge, a symphony's highest voice",
+      "Piano",
+      "Two rows of keys, a pedal pressed, a melody in both hands"
+    ],
+    [
+      "Microphone",
+      "A voice amplified, a stand, a pop filter, centre stage",
+      "Headphones",
+      "Two cups over the ears, a private listening, a tangled cable"
+    ],
+    [
+      "Headphones",
+      "A personal sound bubble, noise cancelled, a beat leak-free",
+      "Microphone",
+      "A metal grille, a singer gripping it, an echo effect"
+    ],
+    [
+      "Flute",
+      "A silver tube, holes covered, air blown across, a trill",
+      "Trumpet",
+      "Brass, valves pressed, a bright blare, a jazz wail"
+    ],
+    [
+      "Trumpet",
+      "A gleaming horn, lips buzzing, a fanfare call",
+      "Flute",
+      "A woodwind held sideways, fingers moving, an airy tone"
+    ]
+  ],
+  "Travel": [
+    [
+      "Passport",
+      "A small booklet of identity, a stamp, a question at the border",
+      "Suitcase",
+      "A rolling box, a handle, a wheel over cobblestones"
+    ],
+    [
+      "Suitcase",
+      "Clothes folded tight, a lock, a wait at the baggage carousel",
+      "Passport",
+      "A photo page, a visa sticker, a customs queue"
+    ],
+    [
+      "Souvenir",
+      "A small keepsake bought, a fridge magnet, a memory made tangible",
+      "Map",
+      "A folded chart of streets, a route traced, a landmark starred"
+    ],
+    [
+      "Map",
+      "A paper of places, a compass rose, a you-are-here dot",
+      "Souvenir",
+      "A trinket from a trip, a keychain, a story attached"
+    ],
+    [
+      "Hotel",
+      "A key card, a lobby smell, a bed for the night, a concierge",
+      "Campsite",
+      "A tent pitch, a shared tap, a crackle of an evening fire"
+    ],
+    [
+      "Campsite",
+      "A patch of ground for a tent, dawn birds, gear unloading",
+      "Hotel",
+      "A reception desk, a room-service knock, a lift button"
+    ],
+    [
+      "Journey",
+      "Hours in a seat, a window view, a place approaching slowly",
+      "Adventure",
+      "A leap into the unknown, a pulse racing, a tale for later"
+    ],
+    [
+      "Adventure",
+      "A risky quest, an unplanned turn, a story you will brag about",
+      "Journey",
+      "Miles between two points, a seatbelt, a rest-stop coffee"
+    ]
+  ],
+  "Vehicles": [
+    [
+      "Car",
+      "Four wheels, a steering wheel, a seatbelt click, a traffic jam",
+      "Bicycle",
+      "Two wheels, pedals, a bell, a breeze through the spokes"
+    ],
+    [
+      "Bicycle",
+      "A chain, a kickstand, a helmet, a hill that tests your legs",
+      "Car",
+      "An engine hood, an indicator tick, a park when the drive is done"
+    ],
+    [
+      "Scooter",
+      "A step-through frame, a kick or a motor, a city weave",
+      "Auto Rickshaw",
+      "A three-wheeler, a meter, a horn, a shared ride hailed"
+    ],
+    [
+      "Auto Rickshaw",
+      "A black-and-yellow cab, a shared route, a flag pulled to stop it",
+      "Scooter",
+      "Small wheels, a twist-grip, a short hop across town"
+    ],
+    [
+      "Train",
+      "Steel carriages on rails, a rhythmic clack, a window seat",
+      "Airplane",
+      "A tube made winged, a shade raised, a landing lurch"
+    ],
+    [
+      "Airplane",
+      "A jet in the sky, a tray table, ears popping on descent",
+      "Train",
+      "A platform dash, a compartment, a tunnel swallowing light"
+    ],
+    [
+      "Bus",
+      "A large shared ride, a stop-request pull, a window sticker",
+      "Motorcycle",
+      "Two wheels, a throttle twist, a lane-splitting lean"
+    ],
+    [
+      "Motorcycle",
+      "A chrome and speed, a helmet visor down, wind cut clean",
+      "Scooter",
+      "A floorboard, a kick-start, a dart between traffic"
+    ]
+  ],
+  "Body & Health": [
+    [
+      "Heart",
+      "A pump in the chest, a rhythm, a valentine shape",
+      "Brain",
+      "A wrinkled command centre, a thought, a memory filed away"
+    ],
+    [
+      "Brain",
+      "An electricity of ideas, a left-right split, a puzzle solved",
+      "Heart",
+      "A thumping muscle, an emotion felt, a stethoscope listen"
+    ],
+    [
+      "Fever",
+      "A hot skin, a shiver, a thermometer under the tongue",
+      "Cough",
+      "A throat tickle, a hack, an elbow crook to catch it"
+    ],
+    [
+      "Cough",
+      "A lung convulsion, a hand over the mouth, a night-time disturbance",
+      "Fever",
+      "A chilled body, a cloth on the brow, rest prescribed"
+    ],
+    [
+      "Medicine",
+      "A pill or a syrup, a spoon, a bitter taste, a healing",
+      "Bandage",
+      "A strip over a wound, a wrap, protect-and-heal"
+    ],
+    [
+      "Bandage",
+      "An adhesive cover, a red cross, a tidy knot",
+      "Medicine",
+      "A dosage timed, a prescription, a side-effect leaflet"
+    ],
+    [
+      "Exercise",
+      "A stretch, a sweat, a heartbeat raised, an endorphin rush",
+      "Sleep",
+      "A pillow, a dream, a recharge, a yawn"
+    ],
+    [
+      "Sleep",
+      "Eyes shut, a blanket, a REM cycle, a morning alarm fought",
+      "Exercise",
+      "A morning run, a stretched muscle, a body woken up"
+    ]
+  ]
+};
+/* ===================== state ===================== */
+let numPlayers = CONFIG.defaultPlayers, numImpostors = CONFIG.minImpostors;
+let hintsEnabled = CONFIG.defaultHints;
+let undercoverEnabled = CONFIG.defaultUndercover, seerEnabled = CONFIG.defaultSeer;
+let names = [], starterIdx = null, order = [], current = 0;
+let round = null, roundNum = 0, lastCat = null;
+let holdTimer = null, holdRevealed = false, currentWord = '', hintShown = false;
+const $ = id => document.getElementById(id);
+
+const ROLE_META = {
+  civilian:   { icon: '🙂', label: 'CIVILIAN'   },
+  impostor:   { icon: '🕵️', label: 'IMPOSTOR'   },
+  undercover: { icon: '🎭', label: 'UNDERCOVER' },
+  seer:       { icon: '🔮', label: 'SEER'       }
+};
+
+/* ===================== screen + focus (M1) ===================== */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const sc = $(id); sc.classList.add('active');
+  window.scrollTo(0, 0);
+  const h = sc.querySelector('h1[tabindex], h2[tabindex]');
+  if (h) { try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); } }
+}
+
+function renderDots(el){
+  el.textContent = '';
+  for (let i = 0; i < names.length; i++){
+    const d = document.createElement('span');
+    d.className = 'dot' + (i < current ? ' done' : (i === current ? ' now' : ''));
+    el.appendChild(d);
+  }
+}
+
+/* ===================== setup: generalized min-civilians ===================== */
+function maxSpecial(){ return Math.max(0, numPlayers - CONFIG.minCivilians); }
+function ucCount(){ return undercoverEnabled ? CONFIG.maxUndercover : 0; }
+function seerCount(){ return seerEnabled ? CONFIG.maxSeer : 0; }
+function maxImpostorsEff(){
+  return Math.min(CONFIG.maxImpostors, Math.max(CONFIG.minImpostors, maxSpecial() - ucCount() - seerCount()));
+}
+function canAddUndercover(){ return !undercoverEnabled && (numImpostors + CONFIG.maxUndercover + seerCount()) <= maxSpecial(); }
+function canAddSeer(){ return !seerEnabled && (numImpostors + ucCount() + CONFIG.maxSeer) <= maxSpecial(); }
+function clampImpostors(){
+  numImpostors = Math.min(numImpostors, maxImpostorsEff());
+  numImpostors = Math.max(numImpostors, CONFIG.minImpostors);
+}
+
+/* ===================== setup: names via DOM API (M3) + labels (N4) ===================== */
+function renderNames(){
+  const live = document.querySelectorAll('#nameRows input');
+  live.forEach((inp, i) => { names[i] = inp.value; });
+  const wrap = $('nameRows'); wrap.textContent = '';
+  for (let i = 0; i < numPlayers; i++){
+    const row = document.createElement('div'); row.className = 'name-row';
+    const num = document.createElement('span'); num.className = 'name-num'; num.textContent = String(i + 1);
+    const inp = document.createElement('input'); inp.className = 'name'; inp.type = 'text';
+    inp.placeholder = 'Player ' + (i + 1);
+    inp.maxLength = CONFIG.maxNameLength;
+    inp.setAttribute('aria-label', 'Player ' + (i + 1) + ' name');
+    inp.value = (names[i] !== undefined ? names[i] : '');   // property assign — no HTML parsing
+    row.appendChild(num); row.appendChild(inp);
+    wrap.appendChild(row);
+  }
+}
+
+function updateCounts(){
+  $('pCount').textContent = numPlayers;
+  $('iCount').textContent = numImpostors;
+  $('minusP').disabled = numPlayers <= CONFIG.minPlayers;
+  $('plusP').disabled = numPlayers >= CONFIG.maxPlayers;
+  $('minusI').disabled = numImpostors <= CONFIG.minImpostors;
+  $('plusI').disabled = numImpostors >= maxImpostorsEff();
+  const uc = $('ucSwitch'), sr = $('seerSwitch');
+  uc.setAttribute('aria-checked', String(undercoverEnabled));
+  sr.setAttribute('aria-checked', String(seerEnabled));
+  uc.disabled = !undercoverEnabled && !canAddUndercover();
+  sr.disabled = !seerEnabled && !canAddSeer();
+  $('hintSwitch').setAttribute('aria-checked', String(hintsEnabled));
+  const ucNote = uc.disabled ? ' Not enough players left for another role.' : '';
+  $('impHint').textContent = 'Special roles (impostor + undercover + seer) must leave ' +
+    CONFIG.minCivilians + ' civilians.' + ucNote;
+}
+$('minusP').onclick = () => { if (numPlayers > CONFIG.minPlayers){ numPlayers--; clampImpostors(); updateCounts(); renderNames(); } };
+$('plusP').onclick  = () => { if (numPlayers < CONFIG.maxPlayers){ numPlayers++; updateCounts(); renderNames(); } };
+$('minusI').onclick = () => { if (numImpostors > CONFIG.minImpostors){ numImpostors--; updateCounts(); } };
+$('plusI').onclick  = () => { if (numImpostors < maxImpostorsEff()){ numImpostors++; updateCounts(); } };
+function toggleUndercover(){
+  if (undercoverEnabled) undercoverEnabled = false;
+  else if (canAddUndercover()) undercoverEnabled = true;
+  clampImpostors(); updateCounts();
+}
+function toggleSeer(){
+  if (seerEnabled) seerEnabled = false;
+  else if (canAddSeer()) seerEnabled = true;
+  clampImpostors(); updateCounts();
+}
+$('ucSwitch').onclick = toggleUndercover;
+$('seerSwitch').onclick = toggleSeer;
+$('hintSwitch').onclick = () => { hintsEnabled = !hintsEnabled; updateCounts(); };
+
+$('toStarter').onclick = () => {
+  const inputs = document.querySelectorAll('#nameRows input');
+  names = Array.from(inputs).map((inp, i) => inp.value.trim() || ('Player ' + (i + 1)));
+  starterIdx = null;
+  const grid = $('starterGrid'); grid.textContent = '';
+  names.forEach((n, i) => {
+    const b = document.createElement('button');
+    b.className = 'pbtn'; b.textContent = n; b.type = 'button';
+    b.onclick = () => {
+      starterIdx = i;
+      grid.querySelectorAll('.pbtn').forEach(x => x.classList.remove('picked'));
+      b.classList.add('picked');
+      $('startRound').disabled = false;
+    };
+    grid.appendChild(b);
+  });
+  $('startRound').disabled = true;
+  show('starter');
+};
+$('randomStarter').onclick = () => {
+  const r = Math.floor(Math.random() * names.length);
+  const btns = $('starterGrid').querySelectorAll('.pbtn');
+  btns.forEach(x => x.classList.remove('picked'));
+  btns[r].classList.add('picked');
+  starterIdx = r;
+  $('startRound').disabled = false;
+};
+
+/* ===================== round selection (rotation H2, roles, clamp N1) ===================== */
+function pickRound(){
+  roundNum++;
+  if (starterIdx === null || starterIdx === undefined) starterIdx = 0;      // N2 guard
+  else if (roundNum > 1) starterIdx = (starterIdx + 1) % names.length;       // rotate starter
+  const cats = Object.keys(WORDS);
+  let cat;
+  do { cat = cats[Math.floor(Math.random() * cats.length)]; }
+  while (cat === lastCat && cats.length > 1);
+  lastCat = cat;
+  const list = WORDS[cat];
+  const entry = list[Math.floor(Math.random() * list.length)];
+  // fair random role assignment: uniform shuffle, then slices
+  const idx = names.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
+  let cap = Math.max(0, names.length - CONFIG.minCivilians);                 // N1 clamp
+  const impN = Math.min(numImpostors, cap); cap -= impN;
+  const ucN = undercoverEnabled ? Math.min(CONFIG.maxUndercover, cap) : 0; cap -= ucN;
+  const seerN = seerEnabled ? Math.min(CONFIG.maxSeer, cap) : 0;
+  const impostors = new Set(idx.slice(0, impN));
+  const undercover = new Set(idx.slice(impN, impN + ucN));
+  const seerIdx = seerN > 0 ? idx[impN + ucN] : null;
+  round = { cat, word: entry[0], hint: entry[1], undercoverWord: entry[2], undercoverHint: entry[3],
+            impostors, undercover, seerIdx };
+  order = [];
+  for (let k = 0; k < names.length; k++) order.push((starterIdx + k) % names.length);
+  current = 0;
+}
+function roleOf(p){
+  if (round.impostors.has(p)) return 'impostor';
+  if (round.undercover.has(p)) return 'undercover';
+  if (round.seerIdx === p) return 'seer';
+  return 'civilian';
+}
+$('startRound').onclick = () => { pickRound(); showPass(); };
+
+/* ===================== pass phase ===================== */
+function showPass(){
+  const p = order[current];
+  $('passProgress').textContent = 'Round ' + roundNum + ' · Player ' + (current + 1) + ' of ' + names.length;
+  $('passName').textContent = names[p];
+  renderDots($('passDots'));
+  show('pass');
+}
+$('iHaveIt').onclick = () => showReveal();
+
+/* ===================== reveal: lazy DOM (C1/H1), role+cat announce (C2), hold (H3) ===================== */
+function hideWordDom(){
+  if (holdTimer){ clearTimeout(holdTimer); holdTimer = null; }
+  holdRevealed = false;
+  $('wordText').textContent = '';                 // remove word from DOM
+  $('wordText').classList.add('empty');
+  $('wordCard').classList.remove('revealed', 'holding');
+}
+function clearHintDom(){
+  $('hintText').textContent = '';                 // remove hint from DOM
+  hintShown = false;
+  $('hintToggle').textContent = 'Show';
+}
+function clearRoleDom(){
+  // the viewer's role type is viewer-specific info too: same hide/pass
+  // discipline as C1/H1 — nothing role-related may linger in the hidden DOM
+  $('roleLabel').textContent = '';
+  $('roleIcon').textContent = '';
+  $('roleBanner').className = 'role-banner';
+  $('srAnnounce').textContent = '';               // last viewer's announced role must not linger either
+  const note = $('roleNote'); note.textContent = ''; note.style.display = 'none';
+  const card = $('wordCard');
+  card.classList.remove('role-civilian', 'role-impostor', 'role-undercover', 'role-seer');
+}
+function revealWord(){
+  $('wordText').textContent = currentWord;        // lazy insert only on completed hold
+  $('wordText').classList.remove('empty');
+  $('wordCard').classList.add('revealed');
+  $('wordCard').classList.remove('holding');
+}
+function startHold(){
+  if (holdRevealed || holdTimer) return;
+  const p = order[current];
+  if (!p && p !== 0) return;
+  if (roleOf(p) === 'impostor') return;           // impostor has no word to hold-reveal
+  $('wordCard').classList.add('holding');
+  holdTimer = setTimeout(() => { holdTimer = null; holdRevealed = true; revealWord(); }, CONFIG.holdRevealDelayMs);
+}
+function cancelHold(){
+  if (holdTimer){ clearTimeout(holdTimer); holdTimer = null; }
+  $('wordCard').classList.remove('holding');      // does NOT un-reveal a completed reveal
+}
+const cover = $('cover');
+cover.addEventListener('pointerdown', (e) => { e.preventDefault(); startHold(); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => cover.addEventListener(ev, cancelHold));
+cover.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter' || e.code === 'Space'){ e.preventDefault(); startHold(); } });
+cover.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter' || e.code === 'Space'){ cancelHold(); } });
+cover.addEventListener('blur', cancelHold);
+cover.addEventListener('contextmenu', (e) => e.preventDefault());
+
+function showReveal(){
+  const p = order[current];
+  const role = roleOf(p);
+  cancelHold();                                    // M2: clear any pending timer
+  hideWordDom(); clearHintDom();                   // ensure nothing stale in DOM
+  $('roundChip').textContent = 'Round ' + roundNum;
+  $('revealName').textContent = names[p];
+  $('catChip').textContent = 'Category: ' + round.cat;
+  renderDots($('revealDots'));
+  const meta = ROLE_META[role];
+  const banner = $('roleBanner');
+  banner.className = 'role-banner role-' + role;
+  $('roleIcon').textContent = meta.icon;
+  $('roleLabel').textContent = meta.label;
+  // C2: announce role + category ONLY — never the word or hint
+  $('srAnnounce').textContent = 'Your role: ' + meta.label + '. Category: ' + round.cat + '.';
+  const card = $('wordCard');
+  card.classList.remove('role-civilian', 'role-impostor', 'role-undercover', 'role-seer');
+  card.classList.add('role-' + role);
+  if (role === 'impostor'){
+    $('coverView').style.display = 'none';
+    $('cover').style.display = 'none';
+    $('impView').style.display = 'block';
+    if (hintsEnabled){
+      $('hintBox').style.display = 'flex';
+      $('hintText').textContent = '';              // lazy: not populated until Show (H1)
+      $('hintToggle').textContent = 'Show';
+      hintShown = false;
+    } else {
+      $('hintBox').style.display = 'none';
+    }
+  } else {
+    $('coverView').style.display = 'block';
+    $('cover').style.display = 'flex';
+    $('impView').style.display = 'none';
+    $('hintBox').style.display = 'none';
+    currentWord = (role === 'undercover') ? round.undercoverWord : round.word;
+    $('wordText').textContent = '';                // lazy: empty until hold (C1)
+    $('wordText').classList.add('empty');
+    const note = $('roleNote');
+    if (role === 'undercover'){ note.style.display = 'block'; note.textContent = 'You are the UNDERCOVER — your word is close but NOT the real one. Help the civilians spot the impostor.'; }
+    else if (role === 'seer'){ note.style.display = 'block'; note.textContent = 'You are the SEER — you know the secret word. Quietly help the civilians find the impostor. No extra powers.'; }
+    else { note.style.display = 'none'; note.textContent = ''; }
+    $('coverSub').textContent = 'Press and hold — a tap will never show the word.';
+    $('cover').setAttribute('aria-label', 'Hold to reveal your ' + meta.label.toLowerCase() + ' word');
+  }
+  show('reveal');
+}
+$('hintToggle').onclick = () => {
+  if (hintShown){ $('hintText').textContent = ''; hintShown = false; $('hintToggle').textContent = 'Show'; }
+  else { $('hintText').textContent = round.hint; hintShown = true; $('hintToggle').textContent = 'Hide'; }
+};
+$('hideNext').onclick = () => {                    // confirm: hide everything, pass on
+  cancelHold(); hideWordDom(); clearHintDom(); clearRoleDom();
+  current++;
+  if (current < order.length) showPass();
+  else showDone();
+};
+
+/* ===================== done / clue phase (M5) + history (M6) ===================== */
+function showDone(){
+  $('doneRound').textContent = roundNum;
+  $('doneCategory').textContent = round.cat;
+  // pre-vote: NO word, NO roles, NO current-round history (M6 constraint)
+  $('resultCard').style.display = 'none';
+  $('doneWord').textContent = '';
+  $('doneRoles').textContent = '';
+  $('voteDone').style.display = 'block';
+  $('newRound').style.display = 'none';
+  show('done');
+}
+function appendHistory(num, word, imp, uc, seer){
+  const list = $('historyList');
+  const item = document.createElement('div'); item.className = 'hist-item';
+  const b1 = document.createElement('b'); b1.textContent = 'Round ' + num + ': ';
+  const w = document.createElement('b'); w.textContent = word;
+  item.appendChild(b1); item.appendChild(w);
+  item.appendChild(document.createTextNode('  ·  Impostor: ' + imp));
+  if (uc) item.appendChild(document.createTextNode('  ·  Undercover: ' + uc));
+  if (seer) item.appendChild(document.createTextNode('  ·  Seer: ' + seer));
+  list.appendChild(item);
+}
+function revealLine(label, val, color){
+  const d = document.createElement('div'); d.className = 'reveal-line';
+  const b = document.createElement('b'); b.textContent = label + ' '; b.style.color = color;
+  d.appendChild(b); d.appendChild(document.createTextNode(val));   // names via text node (M3)
+  return d;
+}
+$('voteDone').onclick = () => {
+  const impNames = [...round.impostors].map(i => names[i]).join(', ') || '—';
+  const ucNames = round.undercover.size ? [...round.undercover].map(i => names[i]).join(', ') : null;
+  const seerName = round.seerIdx !== null ? names[round.seerIdx] : null;
+  $('doneWord').textContent = round.word;
+  const roles = $('doneRoles'); roles.textContent = '';
+  roles.appendChild(revealLine('Impostor:', impNames, '#ff8a80'));
+  if (ucNames) roles.appendChild(revealLine('Undercover:', ucNames, '#ffcc80'));
+  if (seerName) roles.appendChild(revealLine('Seer:', seerName, '#c792ff'));
+  appendHistory(roundNum, round.word, impNames, ucNames, seerName);
+  $('resultCard').style.display = 'block';
+  $('voteDone').style.display = 'none';
+  $('newRound').style.display = 'block';
+};
+$('newRound').onclick = () => { pickRound(); showPass(); };   // starter auto-rotates inside pickRound
+$('backSetup').onclick = () => { roundNum = 0; show('setup'); };
+
+/* ===================== init ===================== */
+renderNames();
+updateCounts();
+
+</script>
+</body>
+</html>
