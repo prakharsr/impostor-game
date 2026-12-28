@@ -1441,8 +1441,8 @@ function spriteCanvas(name){
     const c = document.createElement('canvas');
     if (!c || typeof c.getContext !== 'function') return null;
     const ctx = c.getContext('2d'); if (!ctx) return null;
-    c.width = def.rows[0].length * 4; c.height = def.rows.length * 4;
-    def.rows.forEach((row, y) => {
+    c.width = def[0].length * 4; c.height = def.length * 4;
+    def.forEach((row, y) => {
       for (let x = 0; x < row.length; x++){
         const col = PALETTE[row[x]];
         if (col){ ctx.fillStyle = col; ctx.fillRect(x * 4, y * 4, 4, 4); }
