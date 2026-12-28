@@ -1314,7 +1314,7 @@ const $ = id => document.getElementById(id);
 /* ---- native feel: avatars, haptics, sound (no assets, no storage) ---- */
 /* warm, gold-theme palette: players stay distinguishable without the
    random purples/blues a full-spectrum hue hash produced */
-const AVATAR_COLORS = ['#f2b33d', '#ffb84d', '#f7e8c9', '#ff8a5c', '#ff6b8a', '#45d6c8', '#c9b458', '#ffc38a'];
+const AVATAR_COLORS = ['#f2b33d', '#ffb84d', '#f7e8c9', '#ff8a5c', '#e8963f', '#45d6c8', '#c9b458', '#ffc38a'];
 function paintAvatar(el, name){
   if (!el) return;
   let h = 0; for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
