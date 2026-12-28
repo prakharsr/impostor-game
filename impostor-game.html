@@ -1489,6 +1489,10 @@ $('starterBack').onclick = () => show('setup');
 
 /* ===================== round selection (rotation H2, roles, clamp N1) ===================== */
 function pickRound(){
+  // round boundary: scrub the previous round's revealed secret from the
+  // (now hidden) done screen, so it never lingers while the new round runs
+  $('doneWord').textContent = '';
+  $('doneRoles').textContent = '';
   roundNum++;
   if (starterIdx === null || starterIdx === undefined) starterIdx = 0;      // N2 guard
   else if (roundNum > 1) starterIdx = (starterIdx + 1) % names.length;       // rotate starter
