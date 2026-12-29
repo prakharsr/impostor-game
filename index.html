@@ -22,7 +22,7 @@
     --ease:cubic-bezier(.22,.9,.28,1.15);
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  html{font-size:16px;}
+  html{font-size:16px;scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom));}
   body{
     font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
     background:
@@ -35,8 +35,8 @@
     -webkit-font-smoothing:antialiased; overscroll-behavior-y:none;
   }
   ::selection{background:var(--gold);color:var(--cta-ink);}
-  #app{width:100%;max-width:480px;padding:8px 16px 40px;}
-  @media (min-width:480px){ #app{padding:14px 20px 48px;} }
+  #app{width:100%;max-width:480px;padding:8px 16px calc(84px + env(safe-area-inset-bottom));}
+  @media (min-width:480px){ #app{padding:14px 20px calc(92px + env(safe-area-inset-bottom));} }
 
   /* ---- top bar ---- */
   .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
@@ -98,12 +98,12 @@
   .step-btn:disabled{opacity:.3;}
   .count{font-size:1.55rem;min-width:40px;text-align:center;font-weight:900;font-variant-numeric:tabular-nums;}
 
-  .switch{position:relative;width:58px;height:34px;flex:0 0 auto;border-radius:999px;background:rgba(255,255,255,.14);
-    border:1px solid var(--line);cursor:pointer;transition:background .2s;min-height:0;padding:0;}
-  .switch .knob{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;
+  .switch{position:relative;width:58px;height:44px;flex:0 0 auto;border-radius:999px;background:rgba(255,255,255,.14);
+    border:1px solid var(--line);cursor:pointer;transition:background .2s;min-height:44px;padding:0;}
+  .switch .knob{position:absolute;top:6px;left:6px;width:32px;height:32px;border-radius:50%;background:#fff;
     transition:transform .22s var(--ease);box-shadow:0 2px 8px rgba(0,0,0,.45);}
   .switch[aria-checked="true"]{background:linear-gradient(135deg,var(--gold2),var(--gold));border-color:transparent;}
-  .switch[aria-checked="true"] .knob{transform:translateX(24px);}
+  .switch[aria-checked="true"] .knob{transform:translateX(14px);}
   .switch:disabled{opacity:.35;cursor:default;}
   .switch:focus-visible{outline:3px solid #fff;outline-offset:2px;}
 
@@ -122,6 +122,14 @@
   .how-step .ic{display:grid;place-items:center;min-height:32px;}
   .how-step p{font-size:.76rem;color:var(--muted);line-height:1.35;margin-top:5px;}
 
+  .switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .switch-sep{border:none;border-top:1px solid var(--line);margin:14px 0;}
+  .names-summary{cursor:pointer;font-size:1.03rem;font-weight:700;list-style:none;display:flex;align-items:baseline;gap:6px;}
+  .names-summary::-webkit-details-marker{display:none;}
+  .names-summary::before{content:'▸';color:var(--gold);font-size:.85rem;}
+  details[open] > .names-summary::before{content:'▾';}
+  .cycle-note{text-align:center;color:var(--gold2);font-size:.9rem;font-weight:700;margin-top:10px;}
+  #resultCard{scroll-margin-top:72px;}
   .cat-picker{display:flex;flex-wrap:wrap;gap:8px;}
   .cat-pick{min-height:44px;padding:10px 14px;font-size:.9rem;font-weight:700;border-radius:999px;
     background:var(--panel);color:var(--soft);box-shadow:none;border:1px solid var(--line);}
@@ -253,7 +261,7 @@
       <h1 id="setupTitle" tabindex="-1">Impostor<span class="gold">.</span></h1>
       <p class="sub">Everyone gets a secret word — except the impostor. Pass one phone around the circle.</p>
     </div>
-    <div class="how-strip" aria-hidden="true">
+    <div class="how-strip">
       <div class="how-step"><div class="ic" data-sprite="card" data-size="30"></div><p>Hold to reveal<br>your word</p></div>
       <div class="how-step"><div class="ic" data-sprite="bubble" data-size="30"></div><p>Give one clue<br>each, in turn</p></div>
       <div class="how-step"><div class="ic" data-sprite="ballot" data-size="30"></div><p>Vote out the<br>impostor</p></div>
@@ -284,7 +292,8 @@
     </div>
 
     <div class="card">
-      <div class="row">
+      <div class="kicker">Roles &amp; hints</div>
+      <div class="switch-row">
         <div>
           <span class="label">Undercover role</span>
           <div class="hintline">One extra player gets a <b>related but different</b> word. They know they are not the impostor.</div>
@@ -293,10 +302,8 @@
           <span class="knob"></span>
         </button>
       </div>
-    </div>
-
-    <div class="card">
-      <div class="row">
+      <hr class="switch-sep">
+      <div class="switch-row">
         <div>
           <span class="label">Seer role</span>
           <div class="hintline">One player knows the secret word <b>and</b> is told to quietly help catch the impostor. No extra powers.</div>
@@ -305,10 +312,8 @@
           <span class="knob"></span>
         </button>
       </div>
-    </div>
-
-    <div class="card">
-      <div class="row">
+      <hr class="switch-sep">
+      <div class="switch-row">
         <div>
           <span class="label">Impostor gets a whisper hint</span>
           <div class="hintline">Barely indicative — a mood, never a definition. Off = pure bluff.</div>
@@ -322,12 +327,14 @@
     <div class="card">
       <div class="kicker">Word decks</div>
       <div class="cat-picker" id="catChips"></div>
-      <div class="hintline">Tap decks on or off. At least one stays in play.</div>
+      <div class="hintline" id="deckHint">Tap decks on or off. At least one stays in play.</div>
     </div>
 
     <div class="card" id="namesCard">
-      <div class="kicker">Players <span style="color:var(--muted);font-weight:500;letter-spacing:0;text-transform:none">(names optional)</span></div>
-      <div id="nameRows"></div>
+      <details>
+        <summary class="names-summary">Player names <span style="color:var(--muted);font-weight:500">(optional)</span></summary>
+        <div id="nameRows" style="margin-top:12px"></div>
+      </details>
     </div>
     <button class="full sticky-action" id="toStarter">Next →</button>
   </section>
@@ -346,6 +353,7 @@
   <section class="screen" id="pass" aria-labelledby="passTitle">
     <div class="app-head"><div class="head-sprite" data-sprite="phone" data-size="40"></div>
       <p class="player-line" id="passProgress"></p>
+      <p class="cycle-note" id="cycleNote" style="display:none"></p>
       <h2 id="passTitle" tabindex="-1">Pass the phone to</h2></div>
     <div class="dots" id="passDots" aria-hidden="true"></div>
     <div class="avatar pass-avatar" id="passAvatar" style="width:84px;height:84px;font-size:2.1rem">?</div>
@@ -400,6 +408,12 @@
     <div class="card">
       <div class="row"><span class="label">Round <b id="doneRound"></b></span><span class="cat-chip" id="doneCategory"></span></div>
     </div>
+    <div class="card" id="resultCard" style="display:none;text-align:center" tabindex="-1">
+      <div class="label" style="margin-bottom:6px">The secret word was</div>
+      <div class="pass-name" id="doneWord" style="font-size:1.7rem"></div>
+      <div class="reveal-roles" id="doneRoles"></div>
+      <div class="history" id="historyList"></div>
+    </div>
     <div class="card">
       <div class="label" style="margin-bottom:8px">How the clue phase works</div>
       <ul class="rules">
@@ -408,12 +422,6 @@
         <li><span class="rn">3</span><span>Civilians: prove you know it. <b>Impostor:</b> listen, bluff, and blend in.</span></li>
         <li><span class="rn">4</span><span>When everyone has spoken, vote on who you think the impostor is.</span></li>
       </ul>
-    </div>
-    <div class="card" id="resultCard" style="display:none;text-align:center">
-      <div class="label" style="margin-bottom:6px">The secret word was</div>
-      <div class="pass-name" id="doneWord" style="font-size:1.7rem"></div>
-      <div class="reveal-roles" id="doneRoles"></div>
-      <div class="history" id="historyList"></div>
     </div>
     <button class="full sticky-action" id="voteDone"><span data-sprite="ballot" data-size="22"></span> We voted — reveal</button>
     <button class="full sticky-action" id="newRound" style="display:none"><span data-sprite="next" data-size="22"></span> Next round</button>
@@ -439,6 +447,8 @@ const CONFIG = {
   maxSeer: 1,
   maxUndercover: 1,
   minCategories: 1,
+  minEntriesPerCategory: 24,
+  minDistinctSecretsPerCategory: 24,
   holdRingTickMs: 16,
   confettiPieces: 42,
   confettiLifetimeMs: 2200,
@@ -453,8 +463,13 @@ const CONFIG = {
    famous traits), NO category labels. Exactly one weak associative thread
    (a time of day, a sound, a crowd, a height) — enough to triangulate with
    other players' clues, never enough on its own. No hint contains any bank
-   word as a whole word; all 272 are unique. verify_game.js enforces the
-   mechanical guards (length, uniqueness, no bank word, no category name);
+   word as a whole word; all 816 are unique, one per entry field. Each
+   category has 24 entries. Undercover words are globally distinct; each
+   is either a secret word in the same category or a bank-unique
+   non-secret. The draw requires a new secret, undercover word and
+   unordered pair before reshuffling. verify_game.js enforces the
+   mechanical guards (length, uniqueness, no bank word, no category
+   name);
    vagueness itself is a writing rule, judged on review. */
 const WORDS = {
   "Food & Drinks": [
@@ -462,851 +477,2483 @@ const WORDS = {
       "Pizza",
       "A table still talking long after the plates were cleared.",
       "Biryani",
-      "A feast that arrived covered, and stayed a mystery until served."
+      "A feast that arrived covered, and stayed a mystery until served.",
     ],
     [
       "Biryani",
       "A lid nobody was allowed to lift.",
-      "Pizza",
-      "A circle shared by people who kept reaching for more."
+      "Pasta",
+      "Strings of comfort, twirled and shared.",
     ],
     [
-      "Sushi",
-      "Small things, lined up too neatly to touch.",
-      "Samosa",
-      "A crisp surprise, best eaten before it cools."
+      "Pasta",
+      "Twirls at the table, and nobody in a hurry.",
+      "Ramen",
+      "Steamy broth, slurped with chopsticks, no rush.",
     ],
     [
-      "Samosa",
-      "A paper bag rustling in somebody's hand.",
-      "Sushi",
-      "Small, neat, and arranged like they mean it."
+      "Ramen",
+      "Steam, slurps, and a piping serving held close.",
+      "Noodles",
+      "A tangle that refused to be untangled neatly.",
+    ],
+    [
+      "Noodles",
+      "A tangle best eaten without looking down.",
+      "Curry",
+      "A rich, simmered flavour that filled the whole room.",
+    ],
+    [
+      "Curry",
+      "A pot that simmered until the room smelled of patience.",
+      "Dal",
+      "A humble serving, golden and steady.",
+    ],
+    [
+      "Dal",
+      "A simple serving that fed a whole afternoon.",
+      "Kebabs",
+      "Charred morsels, skewered and savoured.",
+    ],
+    [
+      "Kebabs",
+      "Skewers, smoke, and a queue that kept moving.",
+      "Steak",
+      "A rich, seared cut, cut with ceremony.",
+    ],
+    [
+      "Steak",
+      "A table gone quiet while it rested.",
+      "Burger",
+      "A stacked favourite, eaten with both hands.",
+    ],
+    [
+      "Burger",
+      "A decision made hungry, then defended proudly.",
+      "Sandwich",
+      "Two slices, one promise, endless fillings.",
+    ],
+    [
+      "Sandwich",
+      "Layers held together by good intentions.",
+      "Salad",
+      "Crisp greens, dressed and tossed.",
+    ],
+    [
+      "Salad",
+      "Freshness, chopped small and left to argue.",
+      "Soup",
+      "A warm, steaming serving, ladled generously.",
+    ],
+    [
+      "Soup",
+      "A warm pause between courses and conversations.",
+      "Dhokla",
+      "Steamed puffs, eaten before anyone shares.",
+    ],
+    [
+      "Dosa",
+      "A thin promise, crisped at the edges.",
+      "Idli",
+      "A soft, fluffy cake, served with chutney.",
+    ],
+    [
+      "Idli",
+      "Softness, served warm, eaten in silence.",
+      "Lassi",
+      "A chilled drink, thick and refreshing.",
+    ],
+    [
+      "Waffles",
+      "Breakfast, griddled into a grid of syrup.",
+      "Gulab Jamun",
+      "A sweet dumpling, soaked in syrup.",
     ],
     [
       "Pancakes",
       "A slow morning that refused to get up.",
       "Ice Cream",
-      "A treat that punished anyone who lingered."
+      "A treat that punished anyone who lingered.",
     ],
     [
       "Ice Cream",
       "Summer, briefly held, then gone.",
-      "Pancakes",
-      "A slow start, flipped into something special."
+      "Omelette",
+      "Breakfast theatre, flipped before it cools.",
+    ],
+    [
+      "Omelette",
+      "Eggs, folded into a golden argument.",
+      "Sushi",
+      "Small, neat, and arranged like they mean it.",
+    ],
+    [
+      "Sushi",
+      "Small things, lined up too neatly to touch.",
+      "Samosa",
+      "A crisp surprise, best eaten before it cools.",
+    ],
+    [
+      "Samosa",
+      "A paper packet rustling in somebody's grip.",
+      "Butter Chicken",
+      "A rich serving that turned a plain evening into an occasion.",
     ],
     [
       "Butter Chicken",
-      "A bowl passed around until nobody remembered who ordered it.",
+      "A serving passed around until nobody remembered who ordered it.",
       "Maggi",
-      "Comfort, assembled in a hurry, eaten gratefully."
+      "A quick instant comfort, cooked in minutes.",
     ],
     [
       "Maggi",
       "A midnight kitchen with one light on.",
-      "Butter Chicken",
-      "A rich bowl that turned a plain evening into an occasion."
-    ]
+      "Falooda",
+      "A layered dessert, sweet and slushy.",
+    ],
+    [
+      "Burrito",
+      "A wrap that burst at the seams, happily.",
+      "Paneer Tikka",
+      "Grilled cubes, smoky and spiced.",
+    ],
   ],
   "Street Food": [
     [
       "Pani Puri",
       "One bite, then a hush around the circle.",
       "Vada Pav",
-      "A soft, satisfying stop on the way somewhere else."
+      "A soft, satisfying stop on the way somewhere else.",
     ],
     [
       "Vada Pav",
       "Wrapped in paper, eaten standing up, gone in three bites.",
-      "Pani Puri",
-      "A tiny ritual, repeated one by one, never rushed."
+      "Bun Maska",
+      "A soft, buttered bun, warm and simple.",
     ],
     [
-      "Momos",
-      "A basket of small parcels, a sauce that bites back.",
-      "Tacos",
-      "An open-handed meal, eaten with both hands."
+      "Bun Maska",
+      "A soft bun, buttered thick, gone in two bites.",
+      "Cutlet",
+      "Golden crunch, ordered fresh and eaten standing.",
     ],
     [
-      "Tacos",
-      "Built with both hands, eaten before it falls apart.",
-      "Momos",
-      "A pleated parcel, steamed into softness."
+      "Cutlet",
+      "A golden disc, crisp outside, soft within.",
+      "Dahi Bhalla",
+      "Soft dumplings, soaked in cool yogurt.",
     ],
     [
-      "Chole Bhature",
-      "A weekend that started with a heavy first bite.",
-      "Pav Bhaji",
-      "A plate that arrived sizzling, shared by default."
+      "Potato Wedges",
+      "Thick-cut, salted, and shared reluctantly.",
+      "French Fries",
+      "Golden sticks, best dipped and shared.",
     ],
     [
-      "Pav Bhaji",
-      "A sizzling plate, a crowd, a queue that never quite moved.",
-      "Chole Bhature",
-      "A weekend indulgence with a generous first helping."
+      "French Fries",
+      "A pile of golden sticks, salted and stolen.",
+      "Chicken Tikka",
+      "Smoky, spiced cubes, grilled to order.",
+    ],
+    [
+      "Chicken Tikka",
+      "Smoky cubes, charred at the edges.",
+      "Frankie",
+      "A rolled wrap, stuffed and sealed.",
+    ],
+    [
+      "Frankie",
+      "A roll, folded tight, eaten on the move.",
+      "Spring Rolls",
+      "A golden fold, best opened over a tray.",
     ],
     [
       "Spring Rolls",
       "A crisp promise that broke the moment it was kept.",
       "Momos",
-      "A golden fold, best opened over a plate."
+      "A pleated parcel, steamed into softness.",
+    ],
+    [
+      "Momos",
+      "A basket of small parcels, a sauce that bites back.",
+      "Tacos",
+      "An open-handed meal, eaten with both hands.",
+    ],
+    [
+      "Tacos",
+      "Built with both hands, eaten before it falls apart.",
+      "Corn on the Cob",
+      "Sweet kernels, buttered and held in both hands.",
     ],
     [
       "Corn on the Cob",
       "Held in both hands, defended from the neighbours.",
-      "Tacos",
-      "A warm wrap, tilted toward a hungry mouth."
-    ]
+      "Chai",
+      "A spiced tea, poured from a height.",
+    ],
+    [
+      "Chai",
+      "A hot pause, shared from a small glass.",
+      "Masala Chai",
+      "A spiced tea, steaming and comforting.",
+    ],
+    [
+      "Jalebi",
+      "A spiral of syrup, best eaten still warm.",
+      "Golgappa",
+      "Crisp shells, filled and popped in one bite.",
+    ],
+    [
+      "Kachori",
+      "A flaky round, stuffed and fried to a golden crisp.",
+      "Aloo Tikki",
+      "Spiced rounds, gone before the second bite.",
+    ],
+    [
+      "Aloo Tikki",
+      "A round, golden patty, pressed between slices.",
+      "Chaat",
+      "A tangy tumble of flavours, served street-side.",
+    ],
+    [
+      "Chaat",
+      "A riot of flavours, assembled in seconds.",
+      "Papdi Chaat",
+      "Crisp wafers, topped with tang and crunch.",
+    ],
+    [
+      "Papdi Chaat",
+      "Crisp wafers, piled high and eaten fast.",
+      "Pav",
+      "Soft buns, made for soaking up gravy.",
+    ],
+    [
+      "Sev Puri",
+      "A crunch of salty threads over a soft base.",
+      "Bhel Puri",
+      "A crunchy mix, tossed fresh and eaten standing.",
+    ],
+    [
+      "Bhel Puri",
+      "A street-side pile, tossed together and gone in minutes.",
+      "Dahi Puri",
+      "Cool yogurt over crisp little cups.",
+    ],
+    [
+      "Dahi Puri",
+      "Small cups, cool and tangy, eaten one by one.",
+      "Chole Bhature",
+      "A weekend indulgence with a generous first helping.",
+    ],
+    [
+      "Chole Bhature",
+      "A weekend that started with a heavy first bite.",
+      "Pav Bhaji",
+      "A mashed vegetable serving, served with soft rolls.",
+    ],
+    [
+      "Pav Bhaji",
+      "A sizzling serving, a crowd, a queue that never quite moved.",
+      "Samosa Chaat",
+      "A crisp pastry, drowned in sweet and sour.",
+    ],
+    [
+      "Samosa Chaat",
+      "A crisp triangle, drowned in tang and spice.",
+      "Chana Chaat",
+      "Spiced chickpeas, tangy and crunchy.",
+    ],
   ],
   "Animals": [
     [
       "Elephant",
       "The ground hums before anything appears.",
       "Giraffe",
-      "A head held high, above the rest of the crowd."
+      "A head held high, above the rest of the crowd.",
     ],
     [
       "Giraffe",
       "A quiet silhouette reaching past everyone else.",
-      "Elephant",
-      "A presence felt before it is seen."
+      "Lion",
+      "A king of the savannah, roaring at dusk.",
     ],
     [
-      "Octopus",
-      "It leaves no tracks, yet somehow gets everywhere.",
-      "Shark",
-      "A sleek shadow, passing without slowing down."
+      "Lion",
+      "A throne of fur, ruling by presence alone.",
+      "Tiger",
+      "A striped hunter, prowling the tall grass.",
     ],
     [
-      "Shark",
-      "Something ancient moving under the surface, unhurried.",
-      "Octopus",
-      "A flexible guest, comfortable in any small space."
+      "Tiger",
+      "Stripes that vanish into the shadows.",
+      "Fox",
+      "A sly, russet shadow, quick and quiet.",
     ],
     [
-      "Penguin",
-      "A small crowd standing upright in the cold.",
-      "Kangaroo",
-      "A bouncy traveller, carrying its cargo close."
+      "Cheetah",
+      "A blur that starts slow and ends everywhere.",
+      "Zebra",
+      "A striped grazer, always in company.",
     ],
     [
-      "Kangaroo",
-      "A shadow that travels in leaps across open ground.",
-      "Penguin",
-      "A figure in formal wear, built for gliding."
+      "Zebra",
+      "Stripes that make a crowd hard to count.",
+      "Horse",
+      "A four-legged partner, steady and strong.",
+    ],
+    [
+      "Horse",
+      "A gallop that makes the ground feel smaller.",
+      "Hippopotamus",
+      "A bulky grazer, mostly submerged.",
+    ],
+    [
+      "Hippopotamus",
+      "A heavy presence, half-hidden in the shallows.",
+      "Panda",
+      "A gentle giant, slow and bamboo-fed.",
+    ],
+    [
+      "Panda",
+      "A round, slow amble, black and white.",
+      "Bear",
+      "Big shaggy neighbour that shuffles past at dusk.",
+    ],
+    [
+      "Bear",
+      "A heavy shuffle, then a sudden stillness.",
+      "Wolf",
+      "A howling hunter, moving in a pack.",
+    ],
+    [
+      "Monkey",
+      "A chatterbox swinging through the branches.",
+      "Dog",
+      "A loyal companion, always at your heel.",
+    ],
+    [
+      "Dog",
+      "A tail that wags before the greeting begins.",
+      "Deer",
+      "A graceful grazer, alert and skittish.",
+    ],
+    [
+      "Cat",
+      "A soft shadow that ignores everyone politely.",
+      "Rabbit",
+      "Soft ears, quick feet, always startled.",
+    ],
+    [
+      "Frog",
+      "A small hop, then a long, patient wait.",
+      "Parrot",
+      "A colourful chatterbox, mimicking everything.",
+    ],
+    [
+      "Crocodile",
+      "A log that occasionally decides to move.",
+      "Snake",
+      "A coiled silence, uncoiling without warning.",
+    ],
+    [
+      "Snake",
+      "A silent slide, gone before you blink.",
+      "Eagle",
+      "A soaring hunter, eyes sharp from high above.",
+    ],
+    [
+      "Eagle",
+      "A shadow crossing the sky, hunting from above.",
+      "Dolphin",
+      "A leaping swimmer, playful and curious.",
+    ],
+    [
+      "Dolphin",
+      "A playful splash, curving through the water.",
+      "Owl",
+      "A nocturnal hunter, silent in flight.",
     ],
     [
       "Owl",
       "A stillness that somehow notices everything.",
       "Sloth",
-      "A slow, upside-down kind of patience."
+      "A slow, upside-down kind of patience.",
     ],
     [
       "Sloth",
       "Time, but moving at a different, unbothered pace.",
-      "Owl",
-      "A watcher that rarely needs to move to see all."
-    ]
+      "Penguin",
+      "A figure in formal wear, built for gliding.",
+    ],
+    [
+      "Penguin",
+      "A small crowd standing upright in the cold.",
+      "Kangaroo",
+      "A bouncy traveller, carrying its cargo close.",
+    ],
+    [
+      "Kangaroo",
+      "A shadow that travels in leaps across open ground.",
+      "Octopus",
+      "A flexible guest, comfortable in any small space.",
+    ],
+    [
+      "Octopus",
+      "It leaves no tracks, yet somehow gets everywhere.",
+      "Shark",
+      "A sleek shadow, passing without slowing down.",
+    ],
+    [
+      "Shark",
+      "Something ancient moving under the surface, unhurried.",
+      "Elephant",
+      "A presence felt before it is seen.",
+    ],
   ],
   "Nature": [
     [
       "Rainbow",
       "The sky apologising, briefly, in bands.",
       "Sunset",
-      "A light show that ends the day politely."
+      "A light show that ends the day politely.",
     ],
     [
       "Sunset",
       "The light resigning its post.",
-      "Rainbow",
-      "Colour, borrowed for a few minutes after the rain."
+      "Storm",
+      "Dark clouds, rumbling overhead, driving downpours.",
     ],
     [
-      "Volcano",
-      "A quiet hill that had been saving up.",
-      "Earthquake",
-      "A tremor that rearranges the furniture of the earth."
+      "Storm",
+      "The weather, turned up to full volume.",
+      "Breeze",
+      "A soft push of air, cooling the warm afternoon.",
     ],
     [
-      "Earthquake",
-      "The floor deciding, for one second, not to hold still.",
-      "Volcano",
-      "A hill with a temper, saving it for later."
+      "Thunder",
+      "A sky that grumbles before it speaks.",
+      "Lightning",
+      "A flash that lights the whole sky at once.",
+    ],
+    [
+      "Lightning",
+      "A brief, blinding argument in the sky.",
+      "Cloud",
+      "A drifting shape, changing with every minute.",
+    ],
+    [
+      "Cloud",
+      "A soft shadow drifting across the fields.",
+      "Rain",
+      "Drops that drum on every roof in town.",
+    ],
+    [
+      "Rain",
+      "A grey curtain, pattering on rooftops.",
+      "Snow",
+      "Soft white flakes, settling on everything.",
+    ],
+    [
+      "Snow",
+      "A hush that covers everything in white.",
+      "Dew",
+      "Tiny beads, sparkling before the sun rises.",
+    ],
+    [
+      "Desert",
+      "Endless stillness, broken only by wind and heat.",
+      "River",
+      "A winding current, carrying leaves downstream.",
+    ],
+    [
+      "River",
+      "A slow conversation between the hills and the sea.",
+      "Lake",
+      "Calm water, ringed by quiet shores.",
+    ],
+    [
+      "Lake",
+      "A still surface, waiting for a ripple.",
+      "Ocean",
+      "Vast, restless water, endless in every direction.",
+    ],
+    [
+      "Ocean",
+      "A horizon that swallows ships and stories alike.",
+      "Island",
+      "A day trip where the road simply runs out.",
+    ],
+    [
+      "Island",
+      "A small world, surrounded on every side.",
+      "Fog",
+      "A grey veil, swallowing shapes as they approach.",
+    ],
+    [
+      "Glacier",
+      "A slow, silent sheet of ice, older than memory.",
+      "Waterfall",
+      "A drop that makes its own weather.",
     ],
     [
       "Waterfall",
       "A loud drop that leaves the air damp.",
       "Mountain",
-      "A height that keeps its silence until the end."
-    ],
-    [
-      "Glacier",
-      "A river that forgot how to hurry.",
-      "Waterfall",
-      "A drop that makes its own weather."
-    ],
-    [
-      "Forest",
-      "A green hush where light arrives in pieces.",
-      "Mountain",
-      "A quiet giant, unhurried and untouchable."
+      "A quiet giant, unhurried and untouchable.",
     ],
     [
       "Mountain",
       "A test of patience with a view at the top.",
+      "Valley",
+      "Where the road dips and the wind learns to wander.",
+    ],
+    [
+      "Valley",
+      "A quiet hollow between high shoulders.",
+      "Aurora",
+      "Colours swirling across the night sky.",
+    ],
+    [
+      "Canyon",
+      "A deep scar, carved slowly over ages.",
+      "Meadow",
+      "Open grassland, bright with small flowers.",
+    ],
+    [
+      "Meadow",
+      "A green expanse, humming with small life.",
       "Forest",
-      "A green silence, full of small, hidden movements."
-    ]
+      "A dense green hush, full of hidden sounds.",
+    ],
+    [
+      "Forest",
+      "A green hush where light arrives in pieces.",
+      "Volcano",
+      "A hill with a temper, saving it for later.",
+    ],
+    [
+      "Volcano",
+      "A quiet hill that had been saving up.",
+      "Earthquake",
+      "A tremor that rearranges the furniture of the earth.",
+    ],
+    [
+      "Earthquake",
+      "The floor deciding, for one second, not to hold still.",
+      "Moon",
+      "A pale disc, glowing through the night.",
+    ],
+    [
+      "Moon",
+      "A pale companion that never leaves the night.",
+      "Frost",
+      "A thin, icy crust on leaves and windows.",
+    ],
+    [
+      "Star",
+      "A pinprick of light, holding the dark at bay.",
+      "Rainbow",
+      "Colour, borrowed for a few minutes after the clouds pass.",
+    ],
   ],
   "Places": [
     [
       "Beach",
       "A place where the ground gives up and the sky takes over.",
       "Airport",
-      "A place of departures, announced in advance."
+      "A place of departures, announced in advance.",
     ],
     [
       "Airport",
-      "A hall of waiting where everyone looks at the same clock.",
-      "Beach",
-      "A long stretch of calm, best reached barefoot."
+      "A hall of waiting where everyone watches the same board.",
+      "Resort",
+      "A holiday stay, built for rest and relaxation.",
     ],
     [
-      "Library",
-      "A building full of voices, all of them hushed.",
-      "Hospital",
-      "A place of waiting, where nobody is in a hurry to leave."
+      "Resort",
+      "A place built for doing absolutely nothing, beautifully.",
+      "Bakery",
+      "A warm room smelling of fresh bread.",
     ],
     [
-      "Hospital",
-      "Corridors where everyone walks a little slower.",
-      "Library",
-      "A hush, a queue, and a long wait for a stamp."
+      "Stadium",
+      "A roar that shakes the whole neighbourhood.",
+      "Bookshop",
+      "Shelves of stories, browsed in silence.",
     ],
     [
-      "Casino",
-      "A room that never tells you what time it is.",
-      "Gym",
-      "A room full of effort, mostly invisible."
+      "Park",
+      "A green pause in the middle of the city.",
+      "Zoo",
+      "Enclosures, keepers, and curious onlookers.",
     ],
     [
-      "Gym",
-      "A hall of mirrors and good intentions.",
-      "Casino",
-      "A room where luck is dressed up as skill."
+      "Zoo",
+      "A parade of cages, each with its own quiet drama.",
+      "Aquarium",
+      "Tanks of water, filled with slow swimmers.",
+    ],
+    [
+      "Aquarium",
+      "A glass world, glowing blue from within.",
+      "Lighthouse",
+      "A tall tower, guiding ships home.",
+    ],
+    [
+      "Lighthouse",
+      "A tall keeper, flashing through the night.",
+      "Palace",
+      "Too many rooms for one person to guard.",
+    ],
+    [
+      "Palace",
+      "A grand house, built to impress rather than live in.",
+      "Harbour",
+      "A busy quay, ropes, and the smell of salt.",
+    ],
+    [
+      "Church",
+      "A tall, quiet room built for reflection.",
+      "Mosque",
+      "A place of worship, calm and welcoming.",
+    ],
+    [
+      "Mosque",
+      "A courtyard of calm, calling people to pause.",
+      "Temple",
+      "A place of quiet ritual, entered respectfully.",
     ],
     [
       "Temple",
       "A quiet room where people arrive barefoot and leave lighter.",
       "Train Station",
-      "A platform of arrivals, all slightly late."
+      "A platform of arrivals, all slightly late.",
     ],
     [
       "Train Station",
       "A crowd that all thinks they are first.",
-      "Temple",
-      "A place of quiet ritual, entered respectfully."
-    ]
+      "School",
+      "A place of learning, buzzing with children.",
+    ],
+    [
+      "School",
+      "A bell, a courtyard, and endless homework.",
+      "Chapel",
+      "A small sanctuary, built for quiet prayer.",
+    ],
+    [
+      "Market",
+      "A maze of stalls, haggling and perfume.",
+      "Bazaar",
+      "A crowded lane of shops and haggling.",
+    ],
+    [
+      "Cafe",
+      "A warm room, the smell of coffee, and long conversations.",
+      "Restaurant",
+      "A dining room, plates clinking softly.",
+    ],
+    [
+      "Restaurant",
+      "A room where strangers share the same menu.",
+      "Casino",
+      "A room where luck is dressed up as skill.",
+    ],
+    [
+      "Casino",
+      "A room that never tells you what time it is.",
+      "Gym",
+      "A room full of effort, mostly invisible.",
+    ],
+    [
+      "Gym",
+      "A hall of mirrors and good intentions.",
+      "Cinema",
+      "Dark room, one story, popcorn between us.",
+    ],
+    [
+      "Cinema",
+      "A dark hall, a glowing screen, a hushed crowd.",
+      "Office",
+      "A workplace, humming with desks and deadlines.",
+    ],
+    [
+      "Office",
+      "A grid of desks, humming with keyboards.",
+      "Museum",
+      "A gallery of artefacts, dimly lit and hushed.",
+    ],
+    [
+      "Museum",
+      "A quiet hall where the past sits under glass.",
+      "Library",
+      "A hush, a queue, and a long wait for a stamp.",
+    ],
+    [
+      "Library",
+      "A building full of voices, all of them hushed.",
+      "Hospital",
+      "A place of waiting, where nobody is in a hurry to leave.",
+    ],
+    [
+      "Hospital",
+      "Corridors where everyone walks a little slower.",
+      "Beach",
+      "A long stretch of calm, best reached barefoot.",
+    ],
   ],
   "Objects": [
     [
       "Umbrella",
       "A small shelter that only matters when the sky misbehaves.",
       "Mirror",
-      "A surface that keeps every secret you tell it."
+      "A surface that keeps every secret you tell it.",
     ],
     [
       "Mirror",
       "The only thing in the room that never blinks.",
-      "Umbrella",
-      "A portable roof, folded until needed."
+      "Glasses",
+      "Helpful frames that ride along all day.",
     ],
     [
-      "Candle",
-      "A single small light against a long dark.",
-      "Laptop",
-      "A glowing rectangle, open late into the night."
+      "Glasses",
+      "A pair of lenses that changed how the world looked.",
+      "Compass",
+      "A needle that always knows the way north.",
     ],
     [
-      "Laptop",
-      "A window that travels, and closes when you stop talking.",
-      "Candle",
-      "A fragile light, kept away from drafts."
+      "Key",
+      "A small metal argument with a stubborn door.",
+      "Ring",
+      "A small circle that refuses to leave a finger.",
     ],
     [
-      "Backpack",
-      "A second home, carried on the shoulders.",
-      "Wallet",
-      "A small guardian of the things you cannot lose."
+      "Ring",
+      "A small circle, worn to say something forever.",
+      "Chain",
+      "A linked strand, jingling as it moves.",
     ],
     [
-      "Wallet",
-      "Small things people guard more than their keys.",
-      "Backpack",
-      "A burden carried daily, mostly out of habit."
+      "Chain",
+      "Links that hold, one after another.",
+      "Book",
+      "A quiet companion for long, slow evenings.",
+    ],
+    [
+      "Book",
+      "A thousand pages, waiting for a quiet hour.",
+      "Scissors",
+      "A cutting tool, snipping one piece at a time.",
+    ],
+    [
+      "Scissors",
+      "Two blades that make decisions for paper.",
+      "Box",
+      "A container, closed with a lid or ribbon.",
+    ],
+    [
+      "Box",
+      "A mystery, tied shut until someone asks.",
+      "Lantern",
+      "A portable light, glowing through a cage.",
+    ],
+    [
+      "Bag",
+      "A soft container, always a little too full.",
+      "Clock",
+      "A timepiece, ticking the hours away.",
+    ],
+    [
+      "Clock",
+      "A ticking reminder that time is not waiting.",
+      "Hammer",
+      "A heavy tool, swung with intent.",
+    ],
+    [
+      "Camera",
+      "A moment, trapped before it could fade.",
+      "Plate",
+      "A flat dish, for serving meals.",
+    ],
+    [
+      "Plate",
+      "A round stage for whatever arrives first.",
+      "Notebook",
+      "Blank pages, waiting for thoughts.",
+    ],
+    [
+      "Bowl",
+      "A hollow dish, holding more than it looks.",
+      "Cup",
+      "A handle, a rim, and something warm inside.",
+    ],
+    [
+      "Cup",
+      "A small vessel, refilled all day long.",
+      "Spoon",
+      "The stirrer that also takes the first taste.",
+    ],
+    [
+      "Spoon",
+      "A small scoop, always first to the table.",
+      "Fork",
+      "A pronged utensil, for spearing bites.",
+    ],
+    [
+      "Fork",
+      "A tool that stabs, politely.",
+      "Knife",
+      "Kitchen helper that keeps its edge secret.",
+    ],
+    [
+      "Knife",
+      "A sharp edge, handled with quiet respect.",
+      "Lock",
+      "A metal guard, keeping secrets safe.",
     ],
     [
       "Telescope",
       "A way of asking the dark to come closer.",
       "Chairs",
-      "A row of quiet witnesses to everything."
+      "A row of quiet witnesses to everything.",
     ],
     [
       "Chairs",
       "A room full of them, and still never enough.",
-      "Telescope",
-      "A patient eye, aimed at what is far away."
-    ]
+      "Backpack",
+      "A burden carried daily, mostly out of habit.",
+    ],
+    [
+      "Backpack",
+      "A second home, carried on the shoulders.",
+      "Wallet",
+      "A small guardian of the things you cannot lose.",
+    ],
+    [
+      "Wallet",
+      "Small things people guard more than their keys.",
+      "Candle",
+      "A fragile light, kept away from drafts.",
+    ],
+    [
+      "Candle",
+      "A single small light against a long dark.",
+      "Laptop",
+      "A glowing rectangle, open late into the night.",
+    ],
+    [
+      "Laptop",
+      "A window that travels, and closes when you stop talking.",
+      "Umbrella",
+      "A portable roof, folded until needed.",
+    ],
   ],
   "Jobs": [
     [
       "Doctor",
       "A calm voice in a room where everyone else is worried.",
       "Chef",
-      "A person who plates an apology in three courses."
+      "A person who plates an apology in three courses.",
     ],
     [
       "Chef",
       "Someone who tastes everything and complains about nothing.",
-      "Doctor",
-      "A listener with a notebook, in a white coat."
+      "Waiter",
+      "A server, carrying trays through a busy room.",
     ],
     [
-      "Teacher",
-      "A patient voice, a full room, a question nobody wants to ask.",
-      "Pilot",
-      "A voice that guides from above, calmly."
+      "Waiter",
+      "A tray, a smile, and a memory for every order.",
+      "Plumber",
+      "A wrench, a leak, and a calm fix.",
     ],
     [
-      "Pilot",
-      "The only person allowed to be nervous at thirty thousand feet.",
-      "Teacher",
-      "A patient explainer, facing a restless room."
+      "Baker",
+      "A morning smell that pulls everyone out of bed.",
+      "Mechanic",
+      "The person engines whisper their troubles to.",
+    ],
+    [
+      "Mechanic",
+      "A garage full of grease and quiet expertise.",
+      "Carpenter",
+      "A maker of furniture, tools in readiness.",
+    ],
+    [
+      "Driver",
+      "A steady grip, a long road, and a strict schedule.",
+      "Electrician",
+      "Lights go out; this person finds the reason.",
+    ],
+    [
+      "Police Officer",
+      "A calm presence when the street gets loud.",
+      "Soldier",
+      "A disciplined defender, trained for duty.",
+    ],
+    [
+      "Soldier",
+      "A uniform, a duty, and a long way from home.",
+      "Firefighter",
+      "A uniformed hero, arriving with lights.",
     ],
     [
       "Firefighter",
       "The first to arrive, the last to explain why.",
       "Magician",
-      "A showman, dramatic on purpose."
+      "A showman, dramatic on purpose.",
     ],
     [
       "Magician",
       "A confident pause right before the impossible.",
-      "Firefighter",
-      "A uniformed hero, arriving with lights."
+      "Teacher",
+      "A patient explainer, facing a restless room.",
+    ],
+    [
+      "Teacher",
+      "A patient voice, a full room, a question nobody wants to ask.",
+      "Pilot",
+      "A voice that guides from above, calmly.",
+    ],
+    [
+      "Pilot",
+      "The only person allowed to be nervous at thirty thousand feet.",
+      "Engineer",
+      "Draws the future, then watches it hold weight.",
+    ],
+    [
+      "Engineer",
+      "A mind that turns sketches into things that stand.",
+      "Scientist",
+      "A curious mind, testing ideas against facts.",
+    ],
+    [
+      "Scientist",
+      "A ledger full of questions nobody asked yet.",
+      "Architect",
+      "A designer of buildings, drawn to scale.",
+    ],
+    [
+      "Architect",
+      "A dreamer who draws the future in straight lines.",
+      "Artist",
+      "A painter of scenes, bold with colour.",
+    ],
+    [
+      "Artist",
+      "A canvas that slowly stops being blank.",
+      "Singer",
+      "A performer, belting songs on stage.",
+    ],
+    [
+      "Singer",
+      "A voice that fills the room before the music starts.",
+      "Gardener",
+      "A keeper of plants, patient with seasons.",
+    ],
+    [
+      "Dancer",
+      "A body that keeps time it did not plan.",
+      "Actor",
+      "A performer, playing roles on stage or screen.",
+    ],
+    [
+      "Actor",
+      "A stranger in a story, convincing everyone.",
+      "Barber",
+      "A cutter of hair, chatting while they work.",
+    ],
+    [
+      "Lawyer",
+      "A voice that argues both sides before breakfast.",
+      "Nurse",
+      "A caregiver, tending to patients all day long.",
+    ],
+    [
+      "Nurse",
+      "Quiet hands, busy feet, and a reassuring smile.",
+      "Farmer",
+      "A worker whose seasons decide everything.",
     ],
     [
       "Farmer",
       "Work that waits for weather and forgives slowly.",
       "Cricketer",
-      "A weekend warrior, judged by one swing."
+      "A weekend warrior, judged by one swing.",
     ],
     [
       "Cricketer",
       "A long wait, then one swing everyone remembers.",
-      "Farmer",
-      "A worker whose seasons decide everything."
-    ]
+      "Fisherman",
+      "A caster of nets, waiting for the catch.",
+    ],
+    [
+      "Fisherman",
+      "A patient wait beside still water, hoping for a tug.",
+      "Doctor",
+      "A listener with a ledger, in a white coat.",
+    ],
   ],
   "Sports & Games": [
     [
       "Cricket",
       "A game measured in patience, decided in a second.",
       "Chess",
-      "A silent contest, decided move by move."
+      "A silent contest, decided move by move.",
     ],
     [
       "Chess",
       "A quiet war where silence is a weapon.",
-      "Cricket",
-      "A loud contest, decided by one ball."
+      "Table Tennis",
+      "A fast rally over a small net.",
     ],
     [
-      "Swimming",
-      "A rhythm you keep with your whole body.",
-      "Bowling",
-      "A game of ten chances, one after another."
+      "Table Tennis",
+      "A ping, a pong, and a blink too late.",
+      "Snooker",
+      "A cue sport, played with precision.",
     ],
     [
-      "Bowling",
-      "Ten small hopes, one throw, a roar or a shrug.",
-      "Swimming",
-      "A glide, a rhythm, a deep breath."
+      "Snooker",
+      "A green table, precise pockets, and long silences.",
+      "Darts",
+      "A wall target, thrown from a marked line.",
+    ],
+    [
+      "Darts",
+      "Three throws, a board, and a crowd going quiet.",
+      "Football",
+      "A game of two halves, played with feet.",
+    ],
+    [
+      "Football",
+      "A chase across a field, decided in the final minute.",
+      "Handball",
+      "Small ball, quick hands, no court lines to hide behind.",
+    ],
+    [
+      "Basketball",
+      "A bounce, a shout, and a hoop overhead.",
+      "Hockey",
+      "A fast game, played with sticks and a ball.",
+    ],
+    [
+      "Hockey",
+      "A small puck, a long stick, and a fast break.",
+      "Squash",
+      "One wall, one racquet, endless rebounds.",
+    ],
+    [
+      "Volleyball",
+      "A net, a bump, and a spike from nowhere.",
+      "Netball",
+      "A passing game, played in zones.",
+    ],
+    [
+      "Running",
+      "A race against time, one stride at a time.",
+      "Rowing",
+      "Oars dipping in time, pulling a craft forward.",
+    ],
+    [
+      "Cycling",
+      "Two wheels, a wind, and a hill that argues back.",
+      "Golf",
+      "A precision sport, played on a fairway.",
+    ],
+    [
+      "Golf",
+      "A quiet field, a tiny ball, and a lot of patience.",
+      "Surfing",
+      "Riding waves, balancing on a board.",
     ],
     [
       "Tennis",
       "A back-and-forth that never quite ends.",
       "Skiing",
-      "A descent, controlled, then repeated."
+      "A descent, controlled, then repeated.",
     ],
     [
       "Skiing",
       "Downhill, laughing, with no brakes worth mentioning.",
-      "Tennis",
-      "A rally that rewards the patient."
+      "Skating",
+      "Gliding on ice, spinning and jumping.",
+    ],
+    [
+      "Skating",
+      "Gliding on thin blades, arms out for balance.",
+      "Swimming",
+      "A glide, a steady tempo, a deep breath.",
+    ],
+    [
+      "Swimming",
+      "A tempo you keep with your whole body.",
+      "Bowling",
+      "A game of ten chances, one after another.",
+    ],
+    [
+      "Bowling",
+      "Ten small hopes, one throw, a roar or a shrug.",
+      "Rugby",
+      "A tackle-heavy team sport, played on grass.",
+    ],
+    [
+      "Rugby",
+      "A heavy oval, a scrum, and no easy escapes.",
+      "Kabaddi",
+      "A tag-and-raid game, played on a mat.",
+    ],
+    [
+      "Kabaddi",
+      "A raid, a breath held, and a run for home.",
+      "Judo",
+      "A grappling art, thrown with leverage.",
+    ],
+    [
+      "Judo",
+      "A throw that uses your opponent's strength against them.",
+      "Wrestling",
+      "A mat sport of holds and throws.",
+    ],
+    [
+      "Wrestling",
+      "Two bodies, one mat, and pure grip.",
+      "Archery",
+      "Quiet aim, then a soft thump somewhere far.",
+    ],
+    [
+      "Archery",
+      "A drawn bow, a held breath, and a single target.",
+      "Boxing",
+      "A heavy duel, fought up close.",
     ],
     [
       "Boxing",
       "A short truce between rounds, then more noise.",
       "Badminton",
-      "A light duel, fought at a distance."
+      "A light duel, fought at a distance.",
     ],
     [
       "Badminton",
       "A light thing that refuses to land.",
-      "Boxing",
-      "A heavy duel, fought up close."
-    ]
+      "Cricket",
+      "A loud contest, decided by one ball.",
+    ],
   ],
   "Movies & Shows": [
     [
       "Titanic",
       "A grand promise the sea did not keep.",
       "Inception",
-      "A story that folds back on itself."
+      "A story that folds back on itself.",
     ],
     [
       "Inception",
       "A story inside a story, with one detail that won't sit still.",
-      "Titanic",
-      "A romance with a fatal ending, remembered fondly."
+      "Interstellar",
+      "A voyage beyond the stars, for a future back home.",
+    ],
+    [
+      "Interstellar",
+      "A voyage through space, haunted by home.",
+      "Dune",
+      "A saga of sand, politics, and a messiah.",
+    ],
+    [
+      "Dune",
+      "A sandy planet, a spice, and a prophecy.",
+      "Avatar",
+      "A tale of another world, seen by an outsider.",
+    ],
+    [
+      "Avatar",
+      "A world of blue, seen through borrowed eyes.",
+      "Avengers",
+      "A superhero team, fighting together.",
+    ],
+    [
+      "Avengers",
+      "A team of heroes, assembled at the last minute.",
+      "Hulk",
+      "A gentle giant, angry when provoked.",
+    ],
+    [
+      "Batman",
+      "A city, a cape, and a vigil kept at night.",
+      "Iron Man",
+      "A suit that arrives before the person does.",
+    ],
+    [
+      "Superman",
+      "A man of steel, always arriving just in time.",
+      "Captain America",
+      "A shield-bearing hero, always on the side of right.",
+    ],
+    [
+      "Jurassic Park",
+      "Dinosaurs, brought back the hard way.",
+      "Pirates of the Caribbean",
+      "A swashbuckling tale on the high seas.",
+    ],
+    [
+      "Pirates of the Caribbean",
+      "A crew, a curse, and a vessel that sails at night.",
+      "Aladdin",
+      "A tale of wishes, granted by a lamp.",
+    ],
+    [
+      "Aladdin",
+      "A street rat, a lamp, and a magic carpet ride.",
+      "The Lion King",
+      "A coming-of-age story on the savannah.",
+    ],
+    [
+      "The Lion King",
+      "A cub, a circle of life, and a long exile.",
+      "Shrek",
+      "A fairytale turned upside down by an ogre.",
+    ],
+    [
+      "Shrek",
+      "An ogre who found love in a swamp.",
+      "Toy Story",
+      "A friendship between toys, tested by a new arrival.",
+    ],
+    [
+      "Toy Story",
+      "Toys that come alive when nobody is watching.",
+      "Minions",
+      "Small yellow henchmen, devoted to mischief.",
+    ],
+    [
+      "Minions",
+      "Small yellow workers, devoted to chaos.",
+      "Deadpool",
+      "A wisecracking mercenary, breaking the fourth wall.",
     ],
     [
       "Harry Potter",
       "An ordinary boy, an extraordinary letter, a long goodbye to home.",
       "Frozen",
-      "A kingdom tale about a secret, kept too long."
+      "A kingdom tale about a secret, kept too long.",
     ],
     [
       "Frozen",
       "A family that could not quite say what was wrong.",
-      "Harry Potter",
-      "A boy who belonged somewhere unexpected."
+      "Stranger Things",
+      "A small town hiding something very large.",
     ],
     [
       "Stranger Things",
       "Kids who believed something adults called impossible.",
       "Joker",
-      "A grin that unsettled a whole city."
+      "A villain with a grin, chaos in a suit.",
     ],
     [
       "Joker",
       "A laugh that arrives one beat too late.",
-      "Stranger Things",
-      "A small town hiding something very large."
+      "Wonder Woman",
+      "An Amazonian warrior, fighting for justice.",
+    ],
+    [
+      "Simpsons",
+      "A yellow family, arguing through the ages.",
+      "Breaking Bad",
+      "A drama about a man turned criminal.",
+    ],
+    [
+      "Breaking Bad",
+      "A chemistry tutor who went too far.",
+      "Game of Thrones",
+      "A medieval epic of power and betrayal.",
+    ],
+    [
+      "Game of Thrones",
+      "A war of houses, played with knives and crowns.",
+      "Friends",
+      "A sitcom about pals sharing an apartment.",
     ],
     [
       "Friends",
       "Six people, one couch, a decade of inside jokes.",
       "Spider-Man",
-      "A hero with a deadline, always late to dinner."
+      "A hero with a deadline, always late to dinner.",
     ],
     [
       "Spider-Man",
       "A neighbourhood hero who never quite clocked out.",
-      "Joker",
-      "A villain whose laugh was the scariest part."
-    ]
+      "Titanic",
+      "A romance with a fatal ending, remembered fondly.",
+    ],
   ],
   "Activities": [
     [
       "Camping",
       "Sleeping outside on purpose, and calling it freedom.",
       "Fishing",
-      "A patient wait beside moving water."
+      "A patient wait beside moving water.",
     ],
     [
       "Fishing",
       "A long silence, interrupted by one tug.",
-      "Camping",
-      "A night under open skies, deliberately."
+      "Hiking",
+      "Walking a trail, uphill and back.",
     ],
     [
-      "Karaoke",
-      "A song chosen badly, performed sincerely.",
-      "Dancing",
-      "Movement, timed to a beat nobody chose."
+      "Hiking",
+      "A trail, a pack, and a summit that keeps moving.",
+      "Climbing",
+      "A rope, a wall, and a summit to reach.",
     ],
     [
-      "Dancing",
-      "A body keeping time it did not plan.",
-      "Karaoke",
-      "A stage, a song, and an audience of strangers."
+      "Trekking",
+      "Days on a trail, one camp at a time.",
+      "Picnic",
+      "An outdoor meal, eaten on a blanket.",
     ],
     [
-      "Painting",
-      "A blank surface that slowly stops being blank.",
+      "Picnic",
+      "A blanket, a basket, and a patch of shade.",
+      "Kayaking",
+      "A paddle, a kayak, and calm water.",
+    ],
+    [
+      "Treasure Hunt",
+      "Clues, a chart, and a prize at the end.",
+      "Bonfire",
+      "A fire pit, marshmallows, and night stories.",
+    ],
+    [
+      "Bonfire",
+      "A circle of people, warmed by flames and stories.",
+      "Stargazing",
+      "A night sky, watched from the ground.",
+    ],
+    [
+      "Stargazing",
+      "A blanket, a sky, and a wish on a shooting light.",
+      "Reading",
+      "Pages, a chair, and a story unfolding.",
+    ],
+    [
+      "Reading",
+      "A quiet hour, lost inside someone else's world.",
+      "Photography",
+      "Taking pictures, capturing moments.",
+    ],
+    [
+      "Photography",
+      "A shutter, a moment, and a frame.",
+      "Scuba Diving",
+      "Underwater, breathing through a tank.",
+    ],
+    [
+      "Knitting",
+      "Yarn, needles, and a pattern slowly appearing.",
+      "Baking",
+      "Warm air, flour dust, and something rising.",
+    ],
+    [
+      "Baking",
+      "A warm oven, flour on sleeves, and a sweet smell.",
       "Cooking",
-      "A mixture, tasted, adjusted, tasted again."
+      "A mixture, tasted, adjusted, tasted again.",
     ],
     [
       "Cooking",
       "A kitchen argument that ends in something edible.",
       "Painting",
-      "A surface, layered, until it feels finished."
+      "A surface, layered, until it feels finished.",
+    ],
+    [
+      "Painting",
+      "A blank surface that slowly stops being blank.",
+      "Yoga",
+      "A practice of poses, breath, and balance.",
+    ],
+    [
+      "Yoga",
+      "Breath, balance, and a mat on the floor.",
+      "Bungee Jumping",
+      "A jump from a height, tied to a cord.",
+    ],
+    [
+      "Meditation",
+      "Sitting still, on purpose, for a while.",
+      "Gardening",
+      "Growing plants, tending soil and seeds.",
+    ],
+    [
+      "Gardening",
+      "Soil, seeds, and a long wait for green.",
+      "Karaoke",
+      "A stage, a song, and an audience of strangers.",
+    ],
+    [
+      "Karaoke",
+      "A song chosen badly, performed sincerely.",
+      "Dancing",
+      "Movement, timed to a beat nobody chose.",
+    ],
+    [
+      "Dancing",
+      "A body keeping time it did not plan.",
+      "Skateboarding",
+      "Riding a board, doing tricks and turns.",
+    ],
+    [
+      "Skateboarding",
+      "A board, a curb, and a fall or two.",
+      "Board Games",
+      "A tabletop game, played with dice and cards.",
     ],
     [
       "Board Games",
       "A friendly table where grudges outlive the match.",
       "Road Trip",
-      "A distance measured in snacks and silence."
+      "A distance measured in snacks and silence.",
     ],
     [
       "Road Trip",
-      "A long way, a short playlist, a restless passenger.",
-      "Camping",
-      "A night spent far from any plug socket."
-    ]
+      "A long way, a short song list, a restless passenger.",
+      "Video Games",
+      "Playing games on a screen, with a controller.",
+    ],
+    [
+      "Video Games",
+      "A controller, a screen, and a score to beat.",
+      "Shopping",
+      "Buying things, browsing shop to shop.",
+    ],
+    [
+      "Shopping",
+      "A list, a purse, and a tote that keeps growing.",
+      "Horse Riding",
+      "Riding a mount along a trail.",
+    ],
   ],
   "Festivals": [
     [
       "Diwali",
       "A night when the dark is politely asked to leave.",
       "Holi",
-      "A celebration that leaves colour on everything."
+      "A celebration that leaves colour on everything.",
     ],
     [
       "Holi",
       "A morning that ends up wearing every colour at once.",
-      "Diwali",
-      "A festival of lights, shared house to house."
+      "Raksha Bandhan",
+      "A festival of sibling bonds, marked by a thread.",
     ],
     [
-      "Eid",
-      "A first meal after a long, shared silence.",
-      "Christmas",
-      "A winter gathering, gifts included."
+      "Raksha Bandhan",
+      "A thread tied with a promise of protection.",
+      "Lohri",
+      "Winter night, seeds tossed into open flames.",
     ],
     [
-      "Christmas",
-      "One night a year when the house holds its breath.",
-      "Eid",
-      "A morning of gratitude, shared at the table."
+      "Janmashtami",
+      "A midnight birth, celebrated with curd and butter.",
+      "Teej",
+      "A monsoon festival, celebrated with swings and songs.",
+    ],
+    [
+      "Ram Navami",
+      "A hero's birthday, retold in every street.",
+      "Navratri",
+      "A nine-night festival, honoured with dance.",
+    ],
+    [
+      "Navratri",
+      "Nine nights of beats, dance, and devotion.",
+      "Chhath",
+      "A shore-side festival, offering thanks to the sun.",
     ],
     [
       "Durga Puja",
       "A city that pauses its work to listen.",
       "Onam",
-      "A harvest feast, laid out on leaves."
+      "A harvest feast, laid out on leaves.",
     ],
     [
       "Onam",
       "A feast laid out like a welcome mat for someone long gone.",
-      "Durga Puja",
-      "A fierce celebration, led by rhythm."
+      "Ganesh Chaturthi",
+      "A ten-day welcome for a beloved deity.",
+    ],
+    [
+      "Ganesh Chaturthi",
+      "A clay idol, welcomed home with fanfare.",
+      "Karva Chauth",
+      "A ritual fast, broken at moonrise.",
+    ],
+    [
+      "Karva Chauth",
+      "A fast, a bright orb, and a prayer for a spouse.",
+      "Pongal",
+      "A pot, a prayer, a season turning.",
     ],
     [
       "Pongal",
       "A thank-you served hot, to the weather that fed you.",
       "Baisakhi",
-      "A spring dance, in a field that has just fed you."
+      "A spring dance, in a field that has just fed you.",
     ],
     [
       "Baisakhi",
       "A spring field that suddenly decides to celebrate.",
-      "Pongal",
-      "A pot, a prayer, a season turning."
-    ]
+      "Ugadi",
+      "A harvest first day, celebrated with sweets.",
+    ],
+    [
+      "Ugadi",
+      "A fresh year, tasted with a mix of sweet and bitter.",
+      "Makar Sankranti",
+      "A harvest festival, marked with kites and sweets.",
+    ],
+    [
+      "Eid",
+      "A first meal after a long, shared silence.",
+      "Christmas",
+      "A winter gathering, gifts included.",
+    ],
+    [
+      "Christmas",
+      "One night a year when the house holds its breath.",
+      "New Year",
+      "A celebration of beginnings, at midnight.",
+    ],
+    [
+      "New Year",
+      "A countdown, a toast, and a promise to do better.",
+      "Valentine's Day",
+      "A romantic day, marked with flowers and gifts.",
+    ],
+    [
+      "Valentine's Day",
+      "A day of roses, chocolates, and awkward texts.",
+      "Mother's Day",
+      "A day honouring mothers, with cards and flowers.",
+    ],
+    [
+      "Mother's Day",
+      "A day of flowers, breakfast in bed, and gratitude.",
+      "Father's Day",
+      "A day honouring fathers, with gifts and meals.",
+    ],
+    [
+      "Father's Day",
+      "A day of ties, grills, and quiet pride.",
+      "Thanksgiving",
+      "A feast of gratitude, shared with family.",
+    ],
+    [
+      "Thanksgiving",
+      "A harvest table, crowded and grateful.",
+      "Halloween",
+      "A spooky festival, marked by costumes and candy.",
+    ],
+    [
+      "Halloween",
+      "A night of costumes, candy, and fake scares.",
+      "Bihu",
+      "An Assamese harvest festival, with beats and dance.",
+    ],
+    [
+      "Easter",
+      "A spring morning, eggs hidden and brunch served.",
+      "Independence Day",
+      "A national day, celebrated with parades.",
+    ],
+    [
+      "Independence Day",
+      "A flag raised, a nation remembering freedom.",
+      "Republic Day",
+      "A civic day, marked by a grand parade.",
+    ],
+    [
+      "Republic Day",
+      "A parade, a salute, and a constitution remembered.",
+      "Diwali",
+      "A festival of lights, shared house to house.",
+    ],
   ],
   "Mythology": [
     [
       "Rama",
       "A long absence, then a return nobody expected.",
       "Krishna",
-      "A wanderer who became a legend by staying."
+      "A wanderer who became a legend by staying.",
     ],
     [
       "Krishna",
       "A guide who answers questions with better questions.",
-      "Rama",
-      "A prince, a quest, a kingdom restored."
+      "Arjuna",
+      "A prince archer, famed for his aim.",
+    ],
+    [
+      "Arjuna",
+      "An archer who doubted before the greatest shot.",
+      "Karna",
+      "A generous warrior, loyal to his friend.",
+    ],
+    [
+      "Karna",
+      "A warrior of honour, born into the wrong story.",
+      "Kali",
+      "A fierce goddess, feared and worshipped.",
+    ],
+    [
+      "Ravana",
+      "A king of genius, undone by pride.",
+      "Durga",
+      "A warrior goddess, victorious over demons.",
+    ],
+    [
+      "Shiva",
+      "A stillness that dances through destruction.",
+      "Vishnu",
+      "A preserver god, taking many avatars.",
+    ],
+    [
+      "Vishnu",
+      "A sleeper who wakes to save the world again.",
+      "Brahma",
+      "A creator god, father of the universe.",
+    ],
+    [
+      "Brahma",
+      "A creator who rarely gets the credit.",
+      "Indra",
+      "A king of the gods, wielding a thunderbolt.",
     ],
     [
       "Zeus",
       "A grudge kept so long it became weather.",
       "Thor",
-      "A storm-god, loud about his loyalties."
+      "A weather-god, loud about his loyalties.",
     ],
     [
       "Thor",
       "A god who kept losing the one thing he loved most.",
-      "Zeus",
-      "A sky-king, older than his grudges."
+      "Odin",
+      "A wise king, seeking wisdom at any cost.",
     ],
     [
-      "Hanuman",
-      "A leap taken on faith, landing exactly on time.",
-      "Ganesha",
-      "A remover of obstacles, invoked first."
+      "Odin",
+      "A seeker of wisdom, willing to sacrifice sight.",
+      "Loki",
+      "A cunning trickster, always plotting.",
     ],
     [
-      "Ganesha",
-      "First called upon, last to leave, always nibbling.",
-      "Hanuman",
-      "A devoted giant, known for one great leap."
+      "Loki",
+      "A trickster whose lies always had a point.",
+      "Demeter",
+      "A goddess of harvest, grieving for her daughter.",
+    ],
+    [
+      "Hermes",
+      "A messenger in wings, never late, never honest.",
+      "Ares",
+      "A god of battle, fierce and reckless.",
+    ],
+    [
+      "Ares",
+      "A god of war, loud about it, always.",
+      "Apollo",
+      "Bright mornings, lyres, and races in his name.",
+    ],
+    [
+      "Apollo",
+      "A god of light, music, and sudden plague.",
+      "Artemis",
+      "A goddess of the hunt and the wild.",
+    ],
+    [
+      "Artemis",
+      "A huntress who kept her distance from everything.",
+      "Aphrodite",
+      "A goddess of love and beauty.",
+    ],
+    [
+      "Aphrodite",
+      "A goddess whose beauty started wars.",
+      "Poseidon",
+      "A sea god, master of storms and tides.",
     ],
     [
       "Poseidon",
       "A temper that travelled faster than the tide.",
       "Athena",
-      "A wise strategist, born ready for war."
+      "A wise strategist, born ready for war.",
     ],
     [
       "Athena",
       "A strategist who won arguments before they began.",
-      "Zeus",
-      "The oldest authority in the sky."
-    ]
+      "Hades",
+      "A god of the underworld, keeper of souls.",
+    ],
+    [
+      "Hades",
+      "A ruler of the dead, quietly keeping order.",
+      "Anubis",
+      "A jackal-headed guardian of the dead.",
+    ],
+    [
+      "Anubis",
+      "A guardian of the dead, weighing every soul.",
+      "Ra",
+      "A sun deity, riding across the sky daily.",
+    ],
+    [
+      "Ra",
+      "A sun god, sailing the sky each dawn.",
+      "Hercules",
+      "A mighty hero, famed for his labours.",
+    ],
+    [
+      "Hanuman",
+      "A leap taken on faith, landing exactly on time.",
+      "Ganesha",
+      "A remover of obstacles, invoked first.",
+    ],
+    [
+      "Ganesha",
+      "First called upon, last to leave, always nibbling.",
+      "Rama",
+      "A prince, a quest, a kingdom restored.",
+    ],
   ],
   "Technology": [
     [
       "Smartphone",
       "A pocket full of everything, including the weather.",
       "Wi-Fi",
-      "A signal that either arrives or doesn't."
+      "A signal that either arrives or doesn't.",
     ],
     [
       "Wi-Fi",
       "An invisible thread that either holds or doesn't.",
-      "Smartphone",
-      "A device that knows where you are, always."
+      "Tablet",
+      "A slab of glass that takes notes and naps.",
+    ],
+    [
+      "Tablet",
+      "A screen you hold, thinner than a pamphlet.",
+      "Modem",
+      "A unit that connects a home to the network.",
+    ],
+    [
+      "Keyboard",
+      "A grid of keys, tapped all day long.",
+      "Mouse",
+      "A pointing device, gliding on a desk.",
+    ],
+    [
+      "Mouse",
+      "A small pointer, clicked into submission.",
+      "Printer",
+      "Paper in, pages out, toner everywhere.",
+    ],
+    [
+      "Printer",
+      "A machine that turns files into paper.",
+      "Router",
+      "A hub that shares one connection with many devices.",
+    ],
+    [
+      "Webcam",
+      "A little lens, watching your face on screen.",
+      "Speaker",
+      "A device that turns signals into sound.",
+    ],
+    [
+      "Speaker",
+      "A voice, amplified from a tiny unit.",
+      "Charger",
+      "A cable and adapter, powering devices overnight.",
+    ],
+    [
+      "Charger",
+      "A cable that brings things back to life.",
+      "Battery",
+      "A rechargeable cell, storing power.",
+    ],
+    [
+      "Battery",
+      "A small reservoir of stored energy.",
+      "Software",
+      "Invisible instructions that make machines behave.",
+    ],
+    [
+      "Software",
+      "Instructions that make machines behave.",
+      "Hardware",
+      "Physical components, from chips to screens.",
+    ],
+    [
+      "Hardware",
+      "The physical parts you can touch and break.",
+      "Browser",
+      "An app for exploring the web.",
+    ],
+    [
+      "Browser",
+      "A window onto the whole web.",
+      "Email",
+      "Messages that cross the world before lunch.",
+    ],
+    [
+      "Email",
+      "A letter that arrives before you blink.",
+      "QR Code",
+      "A square barcode, scanned with a phone.",
+    ],
+    [
+      "Password",
+      "A secret phrase, forgotten by morning.",
+      "Bluetooth",
+      "A short-range wireless link between devices.",
+    ],
+    [
+      "Video Call",
+      "A face on a screen, nodding from far away.",
+      "Satellite",
+      "An orbiting device, relaying signals.",
+    ],
+    [
+      "Satellite",
+      "A silent dot, carrying the world's calls.",
+      "Screenshot",
+      "A captured image of whatever is on screen.",
+    ],
+    [
+      "Firewall",
+      "A gatekeeper, deciding what gets through.",
+      "Robot",
+      "A machine that does the work, then waits.",
     ],
     [
       "Robot",
       "A helper that never sleeps and rarely explains.",
       "Drone",
-      "A flying eye, buzzing overhead."
+      "A flying lens, buzzing overhead.",
     ],
     [
       "Drone",
       "A small buzz overhead, watching without saying so.",
-      "Robot",
-      "A machine that does the work, then waits."
+      "Internet",
+      "A world of information, one click away.",
     ],
     [
       "Internet",
       "A place everyone goes, that nobody has ever visited.",
       "Cloud Storage",
-      "A place things go to be forgotten safely."
+      "A place things go to be forgotten safely.",
     ],
     [
       "Cloud Storage",
       "Things kept somewhere, by someone, with no address.",
-      "Internet",
-      "A world of information, one click away."
+      "Artificial Intelligence",
+      "A system that learns and predicts.",
     ],
     [
       "Artificial Intelligence",
       "A conversation that sounds certain about everything.",
       "Virtual Reality",
-      "A world you enter, then forget to leave."
+      "A world you enter, then forget to leave.",
     ],
     [
       "Virtual Reality",
       "A room that isn't yours, entered through your eyes.",
-      "Robot",
-      "A machine that seems to think, sometimes."
-    ]
+      "Smartphone",
+      "A device that knows where you are, always.",
+    ],
   ],
   "Music": [
     [
       "Guitar",
       "Six ways to say the same song differently.",
       "Drums",
-      "The pulse everything else leans on."
+      "The pulse everything else leans on.",
     ],
     [
       "Drums",
       "The heartbeat the rest of the band follows.",
-      "Guitar",
-      "A melody you can hold in your hands."
+      "Singing",
+      "Making tunes with the voice alone.",
+    ],
+    [
+      "Singing",
+      "A voice, bare and unaided, carrying the tune.",
+      "Tambourine",
+      "A handheld drum, shaken for tempo.",
+    ],
+    [
+      "Choir",
+      "Many voices, one breath, one song.",
+      "Orchestra",
+      "A large ensemble of instruments.",
+    ],
+    [
+      "Orchestra",
+      "A room full of instruments, one conductor.",
+      "Concert",
+      "A live performance, played for a crowd.",
+    ],
+    [
+      "Concert",
+      "A stage, a crowd, and a hush before the first note.",
+      "Piano",
+      "A keyed instrument, with eighty-eight keys.",
     ],
     [
       "Piano",
       "A hundred small doors, each opening a different room.",
       "Violin",
-      "A bowed voice, soaring over the rest."
+      "A bowed voice, soaring over the rest.",
     ],
     [
       "Violin",
       "A voice that arrives already dressed for the occasion.",
-      "Piano",
-      "A full room of sound, from one bench."
+      "Cello",
+      "A large string instrument, deep and resonant.",
     ],
     [
-      "Microphone",
-      "The difference between singing and being heard.",
-      "Headphones",
-      "A world narrowed to two ears."
+      "Cello",
+      "A deep, warm voice from a large body.",
+      "Xylophone",
+      "Wooden bars, struck with mallets.",
     ],
     [
-      "Headphones",
-      "A private weather system for one listener.",
-      "Microphone",
-      "A voice, amplified beyond its size."
+      "Harp",
+      "Strings that shimmer when plucked gently.",
+      "Saxophone",
+      "A brass reed instrument, smooth and soulful.",
+    ],
+    [
+      "Saxophone",
+      "A reed voice, smooth and jazzy.",
+      "Clarinet",
+      "One reed, endless breath, a woody wail.",
+    ],
+    [
+      "Clarinet",
+      "A reed instrument, clear as a whistle.",
+      "Trombone",
+      "A sliding brass instrument, low and bold.",
+    ],
+    [
+      "Accordion",
+      "A squeezebox, bellows and all.",
+      "Banjo",
+      "A string instrument with a bright, twangy tone.",
+    ],
+    [
+      "Banjo",
+      "Plucked strings with a cheerful, twangy snap.",
+      "Harmonica",
+      "A small wind instrument, played in the mouth.",
+    ],
+    [
+      "Harmonica",
+      "A tiny instrument, played with breath alone.",
+      "Maracas",
+      "Rattling percussion, shaken to the beat.",
+    ],
+    [
+      "Maracas",
+      "Shaken tempo, rattling in the grip.",
+      "Flute",
+      "Played by breath across a silver lip.",
     ],
     [
       "Flute",
       "A breath, shaped until it sings.",
       "Trumpet",
-      "A bright call, impossible to ignore."
+      "A bright call, impossible to ignore.",
     ],
     [
       "Trumpet",
       "A sound that insists on being noticed.",
-      "Flute",
-      "A gentle wind, played sideways."
-    ]
+      "Oboe",
+      "A reed wind instrument, haunting and clear.",
+    ],
+    [
+      "DJ",
+      "A mixer, a crowd, and a night that won't end.",
+      "Microphone",
+      "A device that captures a voice for amplification.",
+    ],
+    [
+      "Microphone",
+      "The difference between humming and being heard.",
+      "Headphones",
+      "A world narrowed to two ears.",
+    ],
+    [
+      "Headphones",
+      "A private weather system for one listener.",
+      "Album",
+      "A record of songs, released together.",
+    ],
+    [
+      "Album",
+      "A collection of songs, meant to be heard in order.",
+      "Playlist",
+      "A curated list of tracks, played in sequence.",
+    ],
+    [
+      "Playlist",
+      "A queue of favourites, shuffled on repeat.",
+      "Rhythm",
+      "The beat and timing of a piece of song.",
+    ],
+    [
+      "Rhythm",
+      "A pulse that pulls the feet along.",
+      "Sitar",
+      "A plucked string instrument, twanging and ornate.",
+    ],
   ],
   "Travel": [
     [
       "Passport",
       "Permission to become somebody else, briefly.",
       "Suitcase",
-      "A container of folded plans."
+      "A container of folded plans.",
     ],
     [
       "Suitcase",
       "A life, folded, with one thing always forgotten.",
-      "Passport",
-      "A small book of stamps and stories."
+      "Luggage",
+      "Bags and cases, packed for a trip.",
     ],
     [
-      "Souvenir",
-      "A small proof that you were really there.",
-      "Map",
-      "A guide that remembers the way."
+      "Luggage",
+      "Everything you own, squeezed into a case.",
+      "Visa",
+      "A stamp that decides whether the trip begins.",
     ],
     [
-      "Map",
-      "A promise that the way out exists.",
-      "Souvenir",
-      "A tiny reminder of a bigger place."
+      "Hostel",
+      "A dormitory of strangers, sharing stories.",
+      "Itinerary",
+      "A planned route, day by day.",
+    ],
+    [
+      "Itinerary",
+      "A plan, written down, then ignored.",
+      "Guidebook",
+      "A pamphlet of tips for visiting a place.",
+    ],
+    [
+      "Guidebook",
+      "A wise friend, always in your pocket.",
+      "Sightseeing",
+      "Visiting famous landmarks and attractions.",
+    ],
+    [
+      "Sightseeing",
+      "A lens, a list, and a day of looking up.",
+      "Tour Guide",
+      "A local expert, leading a group around.",
+    ],
+    [
+      "Tour Guide",
+      "A voice that knows every story in town.",
+      "Ticket",
+      "A pass for a trip, by rail or plane.",
+    ],
+    [
+      "Ticket",
+      "A small slip of paper, worth a whole trip.",
+      "Currency",
+      "Money of a foreign country, exchanged on arrival.",
+    ],
+    [
+      "Boarding Pass",
+      "A pass to the sky, with a seat number.",
+      "Window Seat",
+      "A seat by the window, with a view.",
+    ],
+    [
+      "Window Seat",
+      "A view reserved for the impatient dreamers.",
+      "Airport Lounge",
+      "A comfortable waiting area, away from the rush.",
+    ],
+    [
+      "Airport Lounge",
+      "A quiet room, away from the rush.",
+      "Baggage Claim",
+      "The carousel moment when lost things reappear.",
+    ],
+    [
+      "Baggage Claim",
+      "A carousel, a crowd, and one hopeful case.",
+      "Layover",
+      "A pause between flights, in another city.",
+    ],
+    [
+      "Layover",
+      "A waiting room between two departures.",
+      "Travel Insurance",
+      "Protection against trip mishaps and delays.",
+    ],
+    [
+      "Cruise",
+      "A floating lodge, sailing from port to port.",
+      "Lanyard",
+      "A strap for carrying a pass or ID.",
     ],
     [
       "Hotel",
       "A bed that is not yours, slept in like it is.",
       "Campsite",
-      "A ground-level stay, weather permitting."
+      "A ground-level stay, weather permitting.",
     ],
     [
       "Campsite",
       "A patch of ground claimed for one night only.",
-      "Hotel",
-      "A room with a key, a bed, and a bill."
+      "Binoculars",
+      "A pair of lenses for distant viewing.",
+    ],
+    [
+      "Binoculars",
+      "A way of seeing farther than anyone else.",
+      "Souvenir",
+      "A keepsake, bought to remember a place.",
+    ],
+    [
+      "Souvenir",
+      "A small proof that you were really there.",
+      "Passport Photo",
+      "A small photo, required for documents.",
+    ],
+    [
+      "Map",
+      "A promise that the way out exists.",
+      "Travel Vlog",
+      "A video diary of a trip.",
+    ],
+    [
+      "Travel Vlog",
+      "A trip, filmed for everyone back home.",
+      "Journey",
+      "A long, ordinary trip, honestly told.",
     ],
     [
       "Journey",
       "The in-between, where most of life actually happens.",
       "Adventure",
-      "A detour that became the point."
+      "A detour that became the point.",
     ],
     [
       "Adventure",
       "A story you told yourself before it happened.",
-      "Journey",
-      "A long, ordinary trip, honestly told."
-    ]
+      "Souvenir Shop",
+      "A shop selling keepsakes and mementos.",
+    ],
+    [
+      "Souvenir Shop",
+      "A rack of trinkets, each promising a memory.",
+      "Passport",
+      "A small booklet of stamps and stories.",
+    ],
   ],
   "Vehicles": [
     [
       "Car",
       "A metal room that moves, with a view of the whole town.",
       "Bicycle",
-      "A quiet two-wheeler, powered by its rider."
+      "A quiet two-wheeler, powered by its rider.",
     ],
     [
       "Bicycle",
       "A conversation between legs and road.",
-      "Car",
-      "A four-wheeled shortcut through traffic."
+      "Jeep",
+      "Dusty tracks, high clearance, muddy pride.",
     ],
     [
-      "Scooter",
-      "A short hop that feels like a getaway.",
-      "Auto Rickshaw",
-      "A shared, noisy ride for three."
+      "Jeep",
+      "A rugged four-wheeler, made for rough roads.",
+      "Limousine",
+      "A long, luxurious ride, with room to stretch.",
     ],
     [
-      "Auto Rickshaw",
-      "A shared ride where strangers become neighbours for ten minutes.",
-      "Scooter",
-      "A solo hop, twist and go."
+      "Van",
+      "A rolling room, bigger inside than it looks.",
+      "Cab",
+      "A taxi, hired for a short ride.",
     ],
     [
-      "Train",
-      "A moving room full of people going nowhere together.",
-      "Airplane",
-      "A passage above, in a metal tube."
+      "Cab",
+      "A hired ride, waiting at a rank.",
+      "Truck",
+      "A large vehicle, for hauling goods.",
     ],
     [
-      "Airplane",
-      "Above the clouds, below the news.",
-      "Train",
-      "A passage at ground level, on rails."
+      "Truck",
+      "A lorry with a heavy load and a long haul.",
+      "Convertible",
+      "A ride with a folding roof, built for open air.",
+    ],
+    [
+      "Tractor",
+      "A farm machine, slow, strong, and patient.",
+      "Bullock Cart",
+      "A traditional cart, drawn by oxen.",
+    ],
+    [
+      "Bullock Cart",
+      "A wooden cart, pulled by patient pairs.",
+      "Bus",
+      "A public vehicle, carrying many passengers.",
     ],
     [
       "Bus",
       "A slow parade of strangers, each with a stop in mind.",
       "Motorcycle",
-      "A solo ride, wind in the visor."
+      "A solo ride, wind in the visor.",
     ],
     [
       "Motorcycle",
       "Wind, handled personally, at speed.",
       "Scooter",
-      "A small machine, a short hop."
-    ]
+      "A small machine, a short hop.",
+    ],
+    [
+      "Scooter",
+      "A short hop that feels like a getaway.",
+      "Auto Rickshaw",
+      "A shared, noisy ride for three.",
+    ],
+    [
+      "Auto Rickshaw",
+      "A shared ride where strangers become neighbours for ten minutes.",
+      "Tram",
+      "An electric streetcar, gliding on rails.",
+    ],
+    [
+      "Tram",
+      "A streetcar, gliding along rails through town.",
+      "Canoe",
+      "A narrow craft, paddled by one person.",
+    ],
+    [
+      "Ferry",
+      "A craft that shuttles people across water.",
+      "Boat",
+      "A small craft, sailed or rowed on water.",
+    ],
+    [
+      "Boat",
+      "A small vessel, bobbing on the waves.",
+      "Ship",
+      "A large vessel, sailing the oceans.",
+    ],
+    [
+      "Ship",
+      "A floating city, crewed and bound for distant ports.",
+      "Segway",
+      "A standing glide-board, balanced by sensors.",
+    ],
+    [
+      "Yacht",
+      "A sleek craft, built for leisure and speed.",
+      "Submarine",
+      "An underwater vessel, diving deep.",
+    ],
+    [
+      "Submarine",
+      "A vessel that sails beneath the waves.",
+      "Train",
+      "A passage at ground level, on rails.",
+    ],
+    [
+      "Train",
+      "A moving room full of people going nowhere together.",
+      "Airplane",
+      "A passage above, in a metal tube.",
+    ],
+    [
+      "Airplane",
+      "Above the clouds, below the news.",
+      "Helicopter",
+      "It rises straight up, then hovers like a wasp.",
+    ],
+    [
+      "Helicopter",
+      "A buzzing bird, hovering then darting away.",
+      "Roller Skates",
+      "Wheeled shoes, for gliding on pavement.",
+    ],
+    [
+      "Hot Air Balloon",
+      "A basket that drifts wherever the wind decides.",
+      "Glider",
+      "A sailplane, riding thermal winds.",
+    ],
+    [
+      "Glider",
+      "A wing that flies without an engine.",
+      "Ambulance",
+      "An emergency vehicle, carrying patients.",
+    ],
+    [
+      "Ambulance",
+      "A white vehicle, racing against time.",
+      "Car",
+      "A four-wheeled shortcut through traffic.",
+    ],
   ],
   "Body & Health": [
     [
       "Heart",
       "The one room that never goes quiet.",
       "Brain",
-      "The control room, quietly running the show."
+      "The control room, quietly directing the show.",
     ],
     [
       "Brain",
       "A filing system that misfiles everything, beautifully.",
-      "Heart",
-      "A pump, a beat, a lifelong rhythm."
+      "Headache",
+      "A throbbing pain, felt in the head.",
+    ],
+    [
+      "Headache",
+      "A dull throb, right behind the eyes.",
+      "X-Ray",
+      "A scan that sees through the body.",
+    ],
+    [
+      "Eye",
+      "A window that never stops taking notes.",
+      "Stethoscope",
+      "A tube for listening to the pulse.",
+    ],
+    [
+      "Ear",
+      "A listener that hears everything, even at night.",
+      "Nose",
+      "A sense of smell, right above the mouth.",
+    ],
+    [
+      "Nose",
+      "A smeller that knows before the eyes do.",
+      "Tooth",
+      "A hard enamel structure, for chewing.",
+    ],
+    [
+      "Tooth",
+      "A small white tool, working all day long.",
+      "Thermometer",
+      "A little stick that tells how hot things feel.",
+    ],
+    [
+      "Hand",
+      "A tool with five fingers and endless jobs.",
+      "Band-Aid",
+      "A small adhesive patch for cuts.",
+    ],
+    [
+      "Foot",
+      "A walker that carries you everywhere, silently.",
+      "Stomach",
+      "The noisy room where meals quietly disappear.",
+    ],
+    [
+      "Stomach",
+      "A rumbling room, always asking for something.",
+      "Throat",
+      "The passage for air and food.",
+    ],
+    [
+      "Throat",
+      "A passage, sore and scratchy on bad days.",
+      "Fever",
+      "A raised temperature, with chills.",
     ],
     [
       "Fever",
       "A warm, tired version of yourself for a day or two.",
       "Cough",
-      "A throat that clears itself, loudly."
+      "A chest that clears itself, loudly.",
     ],
     [
       "Cough",
       "A sudden, uninvited interruption.",
-      "Fever",
-      "A warm spell, best endured in bed."
-    ],
-    [
-      "Medicine",
-      "A small ritual of hope, twice a day.",
-      "Bandage",
-      "A cover-up for a small hurt."
-    ],
-    [
-      "Bandage",
-      "A temporary apology to a small injury.",
-      "Medicine",
-      "A measured dose, on schedule."
+      "Exercise",
+      "A morning effort, paid back all day.",
     ],
     [
       "Exercise",
       "Suffering, scheduled, and somehow earned.",
       "Sleep",
-      "A nightly reset, non-negotiable."
+      "A nightly reset, non-negotiable.",
     ],
     [
       "Sleep",
       "The daily disappearance nobody plans for.",
-      "Exercise",
-      "A morning effort, paid back all day."
-    ]
-  ]
+      "Stretching",
+      "Gentle movements to loosen muscles.",
+    ],
+    [
+      "Stretching",
+      "A slow morning ritual, limb by limb.",
+      "Massage",
+      "A treatment of kneading and pressure.",
+    ],
+    [
+      "Massage",
+      "Hands that knead away the day's tension.",
+      "Therapy",
+      "Talking sessions with a trained counsellor.",
+    ],
+    [
+      "Therapy",
+      "A weekly hour of talking it all out.",
+      "Dentist",
+      "A professional who cares for teeth.",
+    ],
+    [
+      "Dentist",
+      "A chair, a drill, and a long-held breath.",
+      "Pharmacy",
+      "A store that dispenses medicines.",
+    ],
+    [
+      "Pharmacy",
+      "A shop of bottles, labelled and colour-coded.",
+      "Vaccine",
+      "A small push today for a stronger tomorrow.",
+    ],
+    [
+      "Vaccine",
+      "A small shot, protecting against bigger things.",
+      "Diet",
+      "A pattern of eating, chosen for health.",
+    ],
+    [
+      "Diet",
+      "A plan, a serving, and a daily negotiation.",
+      "Vitamin",
+      "A nutrient, taken daily for health.",
+    ],
+    [
+      "Medicine",
+      "A small ritual of hope, twice a day.",
+      "Bandage",
+      "A cover-up for a small hurt.",
+    ],
+    [
+      "Bandage",
+      "A temporary apology to a small injury.",
+      "Heart",
+      "A pump, a beat, a lifelong tempo.",
+    ],
+  ],
 };
 /* ===================== state ===================== */
 let numPlayers = CONFIG.defaultPlayers, numImpostors = CONFIG.minImpostors;
@@ -1314,6 +2961,11 @@ let hintsEnabled = CONFIG.defaultHints;
 let undercoverEnabled = CONFIG.defaultUndercover, seerEnabled = CONFIG.defaultSeer;
 let names = [], starterIdx = null, order = [], current = 0;
 let round = null, roundNum = 0, lastCat = null;
+// Draw-without-replacement session state: every secret word, undercover
+// word and unordered pair drawn this session, so a round never repeats
+// a word or pair until the pool is exhausted and a fresh cycle starts.
+let usedSecrets = new Set(), usedUndercover = new Set(), usedPairs = new Set();
+let freshCycleStarted = false;
 let holdTimer = null, holdRaf = null, holdRevealed = false, currentWord = '', hintShown = false;
 let categoryFilter = null; // null until init: renderCategoryChips() seeds it with every deck
 let soundOn = true, audioCtx = null, voted = false;
@@ -1495,7 +3147,7 @@ function renderDots(el){
 }
 
 /* ===================== setup: generalized min-civilians ===================== */
-function maxSpecial(){ return Math.max(0, numPlayers - CONFIG.minCivilians); }
+function maxSpecial(n){ return Math.max(0, (n === undefined ? numPlayers : n) - CONFIG.minCivilians); }
 function ucCount(){ return undercoverEnabled ? CONFIG.maxUndercover : 0; }
 function seerCount(){ return seerEnabled ? CONFIG.maxSeer : 0; }
 function maxImpostorsEff(){
@@ -1506,6 +3158,33 @@ function canAddSeer(){ return !seerEnabled && (numImpostors + ucCount() + CONFIG
 function clampImpostors(){
   numImpostors = Math.min(numImpostors, maxImpostorsEff());
   numImpostors = Math.max(numImpostors, CONFIG.minImpostors);
+}
+// Optional roles must stay affordable BEFORE a round is drawn, not only
+// clamped inside pickRound: if shrinking the table makes an enabled
+// optional role unaffordable, drop it (seer first, then undercover),
+// leaving impostors at their floor.
+function clampOptionalRoles(){
+  while (undercoverEnabled || seerEnabled) {
+    if (numImpostors + ucCount() + seerCount() <= maxSpecial()) return;
+    if (seerEnabled) seerEnabled = false;
+    else undercoverEnabled = false;
+  }
+}
+function syncRoleState(){
+  clampImpostors();
+  clampOptionalRoles();
+  updateCounts();
+}
+// The single role-count computation shared by setup and pickRound, so a
+// round always draws exactly the counts the setup screen shows.
+function effectiveRoleCounts(n){
+  const cap = maxSpecial(n);
+  const imp = Math.min(numImpostors, cap);
+  let remaining = cap - imp;
+  const uc = undercoverEnabled ? Math.min(CONFIG.maxUndercover, remaining) : 0;
+  remaining -= uc;
+  const seer = seerEnabled ? Math.min(CONFIG.maxSeer, remaining) : 0;
+  return { imp, uc, seer };
 }
 
 /* ===================== setup: names via DOM API (M3) + labels (N4) ===================== */
@@ -1535,7 +3214,7 @@ function renderCategoryChips(){
   Object.keys(WORDS).forEach(cat => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'cat-pick' + (categoryFilter.has(cat) ? ' on' : '');
-    b.textContent = cat;
+    b.textContent = cat + ' (' + WORDS[cat].length + ')';
     b.setAttribute('aria-pressed', String(categoryFilter.has(cat)));
     b.disabled = categoryFilter.has(cat) && categoryFilter.size <= CONFIG.minCategories;
     b.onclick = () => {
@@ -1546,6 +3225,10 @@ function renderCategoryChips(){
     };
     wrap.appendChild(b);
   });
+  const selected = Array.from(categoryFilter);
+  const wordsInPlay = selected.reduce((n, c) => n + WORDS[c].length, 0);
+  $('deckHint').textContent = selected.length + (selected.length === 1 ? ' deck' : ' decks') +
+    ' selected · ' + wordsInPlay + ' words in play. Tap decks on or off — at least one stays in play.';
 }
 
 function updateCounts(){
@@ -1565,19 +3248,19 @@ function updateCounts(){
   $('impHint').textContent = 'Special roles (impostor + undercover + seer) must leave ' +
     CONFIG.minCivilians + ' civilians.' + ucNote;
 }
-$('minusP').onclick = () => { if (numPlayers > CONFIG.minPlayers){ numPlayers--; clampImpostors(); updateCounts(); renderNames(); } };
-$('plusP').onclick  = () => { if (numPlayers < CONFIG.maxPlayers){ numPlayers++; updateCounts(); renderNames(); } };
-$('minusI').onclick = () => { if (numImpostors > CONFIG.minImpostors){ numImpostors--; updateCounts(); } };
-$('plusI').onclick  = () => { if (numImpostors < maxImpostorsEff()){ numImpostors++; updateCounts(); } };
+$('minusP').onclick = () => { if (numPlayers > CONFIG.minPlayers){ numPlayers--; syncRoleState(); renderNames(); } };
+$('plusP').onclick  = () => { if (numPlayers < CONFIG.maxPlayers){ numPlayers++; syncRoleState(); renderNames(); } };
+$('minusI').onclick = () => { if (numImpostors > CONFIG.minImpostors){ numImpostors--; syncRoleState(); } };
+$('plusI').onclick  = () => { if (numImpostors < maxImpostorsEff()){ numImpostors++; syncRoleState(); } };
 function toggleUndercover(){
   if (undercoverEnabled) undercoverEnabled = false;
   else if (canAddUndercover()) undercoverEnabled = true;
-  clampImpostors(); updateCounts();
+  syncRoleState();
 }
 function toggleSeer(){
   if (seerEnabled) seerEnabled = false;
   else if (canAddSeer()) seerEnabled = true;
-  clampImpostors(); updateCounts();
+  syncRoleState();
 }
 $('ucSwitch').onclick = toggleUndercover;
 $('seerSwitch').onclick = toggleSeer;
@@ -1618,6 +3301,37 @@ $('randomStarter').onclick = () => {
 $('starterBack').onclick = () => show('setup');
 
 /* ===================== round selection (rotation H2, roles, clamp N1) ===================== */
+function pairKey(a, b){
+  const pair = [a.toLowerCase(), b.toLowerCase()].sort();
+  return pair[0] + '\u0000' + pair[1];
+}
+// Draw an entry from the currently selected decks without replacement:
+// require a new secret word, a new undercover word, and a new unordered
+// pair. When no entry with all three values unused remains in the selected
+// pool, start an explicit fresh cycle (and flag it for the pass screen)
+// instead of silently repeating any of the three values.
+function pickEntry(cats){
+  const candidates = [];
+  for (const cat of cats){
+    for (const entry of WORDS[cat]){
+      candidates.push({ cat, entry,
+        secretNew: !usedSecrets.has(entry[0].toLowerCase()),
+        ucNew: !usedUndercover.has(entry[2].toLowerCase()),
+        pairNew: !usedPairs.has(pairKey(entry[0], entry[2])) });
+    }
+  }
+  let tier = candidates.filter(c => c.secretNew && c.ucNew && c.pairNew);
+  if (!tier.length){
+    usedSecrets.clear(); usedUndercover.clear(); usedPairs.clear();
+    freshCycleStarted = true;
+    tier = candidates;
+  }
+  if (tier.length > 1){
+    const alt = tier.filter(c => c.cat !== lastCat);
+    if (alt.length) tier = alt;
+  }
+  return tier[Math.floor(Math.random() * tier.length)];
+}
 function pickRound(){
   // round boundary: scrub the previous round's revealed secret from the
   // (now hidden) done screen, so it never lingers while the new round runs
@@ -1628,23 +3342,21 @@ function pickRound(){
   else if (roundNum > 1) starterIdx = (starterIdx + 1) % names.length;       // rotate starter
   const allCats = Object.keys(WORDS);
   const cats = (categoryFilter && categoryFilter.size) ? allCats.filter(c => categoryFilter.has(c)) : allCats;
-  let cat;
-  do { cat = cats[Math.floor(Math.random() * cats.length)]; }
-  while (cat === lastCat && cats.length > 1);
-  lastCat = cat;
-  const list = WORDS[cat];
-  const entry = list[Math.floor(Math.random() * list.length)];
+  const picked = pickEntry(cats);
+  lastCat = picked.cat;
+  const entry = picked.entry;
+  usedSecrets.add(entry[0].toLowerCase());
+  usedUndercover.add(entry[2].toLowerCase());
+  usedPairs.add(pairKey(entry[0], entry[2]));
   // fair random role assignment: uniform shuffle, then slices
   const idx = names.map((_, i) => i);
   for (let i = idx.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
-  let cap = Math.max(0, names.length - CONFIG.minCivilians);                 // N1 clamp
-  const impN = Math.min(numImpostors, cap); cap -= impN;
-  const ucN = undercoverEnabled ? Math.min(CONFIG.maxUndercover, cap) : 0; cap -= ucN;
-  const seerN = seerEnabled ? Math.min(CONFIG.maxSeer, cap) : 0;
+  const counts = effectiveRoleCounts(names.length);                          // N1 clamp, shared with setup
+  const impN = counts.imp, ucN = counts.uc, seerN = counts.seer;
   const impostors = new Set(idx.slice(0, impN));
   const undercover = new Set(idx.slice(impN, impN + ucN));
   const seerIdx = seerN > 0 ? idx[impN + ucN] : null;
-  round = { cat, word: entry[0], hint: entry[1], undercoverWord: entry[2], undercoverHint: entry[3],
+  round = { cat: picked.cat, word: entry[0], hint: entry[1], undercoverWord: entry[2], undercoverHint: entry[3],
             impostors, undercover, seerIdx };
   order = [];
   for (let k = 0; k < names.length; k++) order.push((starterIdx + k) % names.length);
@@ -1661,6 +3373,12 @@ $('startRound').onclick = () => { pickRound(); showPass(); };
 /* ===================== pass phase ===================== */
 function showPass(){
   const p = order[current];
+  const cycleNote = $('cycleNote');
+  cycleNote.style.display = freshCycleStarted ? 'block' : 'none';
+  if (freshCycleStarted){
+    cycleNote.textContent = 'Fresh cycle — every word has been reshuffled.';
+    freshCycleStarted = false;
+  }
   $('passProgress').textContent = 'Round ' + roundNum + ' · Player ' + (current + 1) + ' of ' + names.length;
   $('passName').textContent = names[p];
   paintAvatar($('passAvatar'), names[p]);
@@ -1697,6 +3415,7 @@ function clearRoleDom(){
   $('roleMission').textContent = '';
   paintAvatar($('revealAvatar'), '?');
   $('roleBanner').className = 'role-banner';
+  $('cover').setAttribute('aria-label', 'Hold to reveal your word');
   $('srAnnounce').textContent = '';               // last viewer's announced role must not linger either
   const note = $('roleNote'); note.textContent = ''; note.style.display = 'none';
   const card = $('wordCard');
@@ -1771,6 +3490,7 @@ function showReveal(){
   if (role === 'impostor'){
     $('coverView').style.display = 'none';
     $('cover').style.display = 'none';
+    $('cover').setAttribute('aria-label', 'Hold to reveal your word');
     $('impView').style.display = 'block';
     if (hintsEnabled){
       $('hintBox').style.display = 'flex';
@@ -1877,10 +3597,25 @@ $('voteDone').onclick = () => {
   $('resultCard').style.display = 'block';
   $('voteDone').style.display = 'none';
   $('newRound').style.display = 'block';
+  try { $('resultCard').focus({ preventScroll: true }); } catch (e) { $('resultCard').focus(); }
+  if (typeof $('resultCard').scrollIntoView === 'function') $('resultCard').scrollIntoView({ block: 'start' });
   buzz(CONFIG.haptic.vote); playSound('vote'); burstConfetti();
 };
 $('newRound').onclick = () => { pickRound(); showPass(); };   // starter auto-rotates inside pickRound
-$('backSetup').onclick = () => { roundNum = 0; $('historyList').textContent = ''; show('setup'); };
+$('backSetup').onclick = () => {
+  // True session reset: used-word/pair memory, previous category, round
+  // number, history and any sensitive hidden DOM state go. Deck and name
+  // settings are preserved on purpose.
+  roundNum = 0; lastCat = null;
+  usedSecrets.clear(); usedUndercover.clear(); usedPairs.clear();
+  freshCycleStarted = false;
+  hideWordDom(); clearHintDom(); clearRoleDom();
+  currentWord = ''; voted = false;
+  $('doneWord').textContent = ''; $('doneRoles').textContent = '';
+  $('historyList').textContent = '';
+  $('cycleNote').style.display = 'none';
+  show('setup');
+};
 $('soundToggle').onclick = () => {
   soundOn = !soundOn;
   paintSprite($('soundSprite'), soundOn ? 'speaker' : 'speakerMute', 26);
